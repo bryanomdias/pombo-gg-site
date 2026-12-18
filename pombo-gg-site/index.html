@@ -3619,6 +3619,18 @@ body.is-logged .pombo-header-actions .steam-auth { border-left:0 !important; mar
 .tp-steam:hover { color:#66c0f4 !important; background:none !important; }
 .tp-steam:focus-visible { outline:2px solid #66c0f4; outline-offset:3px; border-radius:50% !important; }
 </style>
+<style>
+/* Favorito: estrela centralizada; regras genéricas de botão estavam dando padding e cantos quadrados */
+button.fav-btn { display:inline-grid !important; place-items:center !important; box-sizing:border-box !important; width:34px !important; height:34px !important; min-width:0 !important; min-height:0 !important; padding:0 !important; margin:0 0 0 10px !important; border:1px solid #ffffff24 !important; border-radius:50% !important; background:#ffffff0a !important; color:#c9d4cf !important; box-shadow:none !important; line-height:0 !important; flex:none; }
+button.fav-btn svg { display:block; width:17px !important; height:17px !important; margin:0 !important; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; }
+button.fav-btn:hover { color:#fff !important; border-color:#ffffff50 !important; background:#ffffff14 !important; }
+button.fav-btn:focus-visible { outline:2px solid #62f8b5 !important; outline-offset:2px; }
+button.fav-btn[aria-pressed="true"] { color:#ffd15c !important; border-color:#ffd15c70 !important; background:#ffd15c14 !important; }
+button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
+.build-id-line button.fav-btn { width:26px !important; height:26px !important; }
+.build-id-line button.fav-btn svg { width:13px !important; height:13px !important; }
+.tp-name-row { gap:0 !important; }
+</style>
 </head>
 <body>
 <header class="site-header">
