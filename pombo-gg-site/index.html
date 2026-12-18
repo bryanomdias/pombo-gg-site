@@ -3559,6 +3559,9 @@ button:focus:not(:focus-visible) { outline:0 !important; }
 .steam-auth .steam-logout { margin-left:14px; padding:0 !important; border:0 !important; background:none !important; color:#a0b3aa !important; font:500 14px var(--font-ui) !important; cursor:pointer; }
 .steam-auth .steam-logout:hover { color:#f2f2f2 !important; }
 </style>
+<style>
+.home-me[hidden], #hero-me[hidden] { display:none !important; }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -10515,7 +10518,7 @@ async function renderHomeMe() {
   const box = $('home-me'), copy = document.querySelector('#inicio .home-copy');
   const user = pomboUser();
   if (!box || !copy) return;
-  if (!user?.account) { box.hidden = true; copy.classList.remove('is-me'); return; }
+  if (!user?.account) { ++homeMeRequest; box.hidden = true; box.replaceChildren(); copy.classList.remove('is-me'); return; }
   const mine = ++homeMeRequest;
   copy.classList.add('is-me');
   box.hidden = false;
@@ -10528,7 +10531,7 @@ async function renderHomeMe() {
   const recent = trackerNode('div',undefined,'me-block');
   recent.append(trackerNode('h2','Últimas partidas'),trackerNode('p','Carregando…','me-muted'));
   const heroesBox = trackerNode('div',undefined,'me-block');
-  const favBox = trackerNode('div',undefined,'me-block');
+  const favBox = trackerNode('div',undefined,'me-block me-favbox');
   const open = trackerNode('a','Abrir meu perfil completo','me-open'); open.href = '#tracker/' + account;
   box.replaceChildren(head,stats,recent,heroesBox,favBox,open);
   renderHomeFavs(favBox);
@@ -10584,7 +10587,7 @@ async function renderHomeMe() {
     }
   } catch {}
 }
-function renderHomeFavs(box = document.querySelector('#home-me .me-block:nth-of-type(3)')) {
+function renderHomeFavs(box = document.querySelector('#home-me .me-favbox')) {
   if (!box) return;
   const v = favRead();
   const chips = [...v.heroes.map(h => ({href:'#heroi/' + h.id,label:h.name,icon:trackerHeroIcon(h.id,'tp-hero')})),
