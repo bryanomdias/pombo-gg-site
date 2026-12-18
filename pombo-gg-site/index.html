@@ -3562,6 +3562,28 @@ button:focus:not(:focus-visible) { outline:0 !important; }
 <style>
 .home-me[hidden], #hero-me[hidden] { display:none !important; }
 </style>
+<style>
+/* logado: sem Download no cabeçalho, e o perfil abre um menu */
+body.is-logged .pombo-header-download { display:none !important; }
+body.is-logged .pombo-header-actions .steam-auth { border-left:0 !important; margin-left:8px; padding-left:0 !important; }
+.steam-menu { position:relative; }
+.steam-auth .steam-user { display:inline-flex !important; align-items:center; gap:10px; padding:5px 12px 5px 5px !important; border:1px solid #ffffff1f !important; border-radius:999px !important; background:#ffffff08 !important; color:#f2f2f2 !important; font:600 16px var(--font-ui) !important; cursor:pointer; }
+.steam-auth .steam-user:hover, .steam-auth .steam-user[aria-expanded="true"] { border-color:#ffffff45 !important; }
+.steam-auth .steam-user img, .steam-auth .steam-user > svg:first-child { width:30px; height:30px; border-radius:50%; }
+.steam-caret { width:16px; height:16px; }
+.steam-user[aria-expanded="true"] .steam-caret { transform:rotate(180deg); }
+.steam-dropdown { position:absolute; right:0; top:calc(100% + 10px); z-index:60; min-width:210px; padding:6px; border:1px solid #ffffff1f; border-radius:12px; background:#0d1110; box-shadow:0 16px 40px #000c; display:grid; gap:2px; }
+.steam-dropdown[hidden] { display:none; }
+.steam-dropdown a, .steam-dropdown button { display:block; width:100%; padding:10px 12px !important; border:0 !important; border-radius:8px !important; background:none !important; color:#f2f2f2 !important; font:600 14.5px var(--font-ui) !important; text-align:left; text-decoration:none; cursor:pointer; margin:0 !important; }
+.steam-dropdown a:hover, .steam-dropdown button:hover, .steam-dropdown :focus-visible { background:#ffffff0d !important; outline:0; }
+.steam-dropdown .steam-dropdown-app { color:#62f8b5 !important; }
+.steam-dropdown .steam-logout { margin-top:4px !important; border-top:1px solid #ffffff14 !important; border-radius:0 0 8px 8px !important; color:#a0b3aa !important; }
+@media (max-width:720px) { .steam-auth .steam-user span { display:none; } .steam-auth .steam-user { padding:4px 8px 4px 4px !important; } }
+</style>
+<style>
+.steam-auth .steam-dropdown .steam-logout { padding:10px 12px !important; font:600 14.5px var(--font-ui) !important; }
+.steam-auth .steam-user span { color:#f2f2f2 !important; }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -10251,6 +10273,7 @@ const steamAuth = (() => {
     const box = $('steam-auth');
     const user = read();
     if (!user?.account) {
+      document.body.classList.remove('is-logged');
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'steam-login';
@@ -10265,21 +10288,62 @@ const steamAuth = (() => {
       box.replaceChildren(button);
       return;
     }
-    const link = document.createElement('a');
-    link.className = 'steam-user';
-    link.href = '#tracker/' + user.account;
-    link.title = 'Abrir meu perfil no Tracker';
+    // logado: o avatar abre um menu com perfil, app e sair; o Download some do cabeçalho
+    document.body.classList.add('is-logged');
+    const wrap = document.createElement('div');
+    wrap.className = 'steam-menu';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'steam-user';
+    toggle.setAttribute('aria-haspopup','menu');
+    toggle.setAttribute('aria-expanded','false');
     if (typeof user.avatar === 'string' && user.avatar.startsWith('https://')) {
       const avatar = document.createElement('img');
       avatar.alt = ''; avatar.src = user.avatar; avatar.referrerPolicy = 'no-referrer';
       avatar.addEventListener('error',() => { avatar.replaceWith(document.createRange().createContextualFragment(icon)); },{once:true});
-      link.append(avatar);
-    } else link.insertAdjacentHTML('beforeend',icon);
-    link.append(Object.assign(document.createElement('span'),{textContent:user.name || 'Meu perfil'}));
-    const out = document.createElement('button');
-    out.type = 'button'; out.className = 'steam-logout'; out.textContent = 'Sair';
-    out.addEventListener('click',logout);
-    box.replaceChildren(link,out);
+      toggle.append(avatar);
+    } else toggle.insertAdjacentHTML('beforeend',icon);
+    toggle.append(Object.assign(document.createElement('span'),{textContent:user.name || 'Minha conta'}));
+    toggle.insertAdjacentHTML('beforeend','<svg class="steam-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    const menu = document.createElement('div');
+    menu.className = 'steam-dropdown';
+    menu.setAttribute('role','menu');
+    menu.hidden = true;
+    const item = (label,href,extra = {}) => {
+      const a = document.createElement(href ? 'a' : 'button');
+      if (href) a.href = href; else a.type = 'button';
+      a.setAttribute('role','menuitem');
+      a.textContent = label;
+      Object.assign(a,extra);
+      return a;
+    };
+    const dl = document.querySelector('.pombo-header-download');
+    const appItem = item('Baixar o app',dl?.getAttribute('href') || '#');
+    if (dl?.getAttribute('download')) appItem.setAttribute('download',dl.getAttribute('download'));
+    appItem.className = 'steam-dropdown-app';
+    const out = item('Sair');
+    out.className = 'steam-logout';
+    out.addEventListener('click',() => { close(); logout(); });
+    menu.append(item('Meu perfil','#tracker/' + user.account),item('Início','#inicio'),appItem,out);
+    const close = () => { menu.hidden = true; toggle.setAttribute('aria-expanded','false'); };
+    toggle.addEventListener('click',event => {
+      event.stopPropagation();
+      const open = menu.hidden;
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded',String(open));
+      if (open) menu.querySelector('[role="menuitem"]')?.focus();
+    });
+    menu.addEventListener('click',event => { if (event.target.closest('a')) close(); });
+    document.addEventListener('click',event => { if (!wrap.contains(event.target)) close(); });
+    wrap.addEventListener('keydown',event => {
+      const items = [...menu.querySelectorAll('[role="menuitem"]')];
+      const i = items.indexOf(document.activeElement);
+      if (event.key === 'Escape') { close(); toggle.focus(); }
+      else if (event.key === 'ArrowDown' && !menu.hidden) { event.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (event.key === 'ArrowUp' && !menu.hidden) { event.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    });
+    wrap.append(toggle,menu);
+    box.replaceChildren(wrap);
   }
   const announce = () => document.dispatchEvent(new CustomEvent('pombo-auth',{detail:read()}));
   async function loadProfile(user) {
