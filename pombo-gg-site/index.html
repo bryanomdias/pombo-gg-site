@@ -3631,6 +3631,44 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
 .build-id-line button.fav-btn svg { width:13px !important; height:13px !important; }
 .tp-name-row { gap:0 !important; }
 </style>
+<style>
+/* ---------- Companion ---------- */
+.site-nav.pombo-header-nav .nav-link.nav-companion, .site-nav.pombo-header-nav .nav-link.nav-companion[aria-current="page"] { color:#62f8b5 !important; }
+.pombo-header-nav .nav-companion:hover { color:#9dffd3 !important; }
+#companion { max-width:1080px; margin:0 auto; padding:56px 24px 72px; }
+.cp-hero { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); align-items:center; gap:40px; margin-bottom:44px; }
+#companion h1 { margin:0 0 16px; font:800 clamp(36px,5vw,60px)/1.02 var(--font-ui); letter-spacing:-.025em; color:#f4f5f4; }
+.cp-lead { max-width:56ch; margin:0 0 28px; color:#b9c6c0; font-size:18px; line-height:1.55; }
+.cp-actions { display:flex; flex-wrap:wrap; align-items:center; gap:14px 18px; }
+.cp-download { display:inline-flex; align-items:center; gap:10px; height:52px; padding:0 24px; border-radius:10px; background:#62f8b5; color:#06110c; font:700 16px/1 var(--font-ui); text-decoration:none; }
+.cp-download svg { width:20px; height:20px; }
+.cp-download:hover { background:#8dffd0; }
+.cp-download:focus-visible { outline:2px solid #62f8b5; outline-offset:3px; }
+.cp-meta { color:#8a9a93; font-size:14px; }
+.cp-art { display:grid; place-items:center; }
+.cp-art img { width:min(100%,300px); height:auto; filter:drop-shadow(0 24px 60px #62f8b533); }
+.cp-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+.cp-card { padding:26px 28px; border-radius:14px; background:#ffffff08; }
+.cp-card h2 { margin:0 0 14px; font:700 20px/1.2 var(--font-ui); color:#f4f5f4; }
+.cp-card ul, .cp-card ol { margin:0; padding:0; list-style:none; display:grid; gap:12px; }
+.cp-card li { color:#b9c6c0; font-size:15px; line-height:1.55; }
+.cp-card li b { color:#f4f5f4; font-weight:700; }
+.cp-card ul li { position:relative; padding-left:20px; }
+.cp-card ul li::before { content:""; position:absolute; left:2px; top:.62em; width:7px; height:7px; border-radius:50%; background:#62f8b5; }
+.cp-safe ul li::before { width:10px; height:6px; top:.5em; border-radius:0; background:none; border-left:2px solid #62f8b5; border-bottom:2px solid #62f8b5; transform:rotate(-45deg); }
+.cp-card > p { margin:14px 0 0; color:#8a9a93; font-size:14px; line-height:1.55; }
+.cp-steps ol { counter-reset:cp; }
+.cp-steps ol li { counter-increment:cp; position:relative; padding-left:42px; min-height:28px; }
+.cp-steps ol li::before { content:counter(cp); position:absolute; left:0; top:-1px; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; background:#62f8b51f; color:#62f8b5; font:700 14px/1 var(--font-ui); }
+@media (max-width:760px) {
+  #companion { padding:32px 16px 56px; }
+  .cp-hero { grid-template-columns:1fr; gap:20px; }
+  .cp-art { order:-1; justify-items:start; }
+  .cp-art img { width:110px; }
+  .cp-grid { grid-template-columns:1fr; }
+  .cp-card { padding:22px 20px; }
+}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -3640,6 +3678,7 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
       <a class="nav-link" href="#herois" aria-current="page">Heróis</a>
       <a class="nav-link" href="#tracker">Tracker</a>
       <a class="nav-link" href="#mapa">Mapa</a>
+      <a class="nav-link nav-companion" href="#companion">Companion</a>
     </nav>
     <div class="pombo-header-actions">
       <details class="pombo-header-language" data-lang="pt">
@@ -3873,6 +3912,49 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
     <div class="tp-panel" data-panel="heroes" hidden><div id="tp-heroes-table"></div></div>
   </div>
 </section>
+<section id="companion" aria-labelledby="companion-title" hidden>
+  <div class="cp-hero">
+    <div class="cp-copy">
+      <h1 id="companion-title">POMBO.GG Companion</h1>
+      <p class="cp-lead">O app do POMBO.GG para Windows. Fica na bandeja enquanto você joga, avisa quando o Deadlock está aberto e deixa o seu Tracker a um clique.</p>
+      <div class="cp-actions">
+        <a class="cp-download" id="cp-download" href="#companion"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Baixar para Windows</a>
+        <span class="cp-meta">Grátis · ZIP · Windows 10 ou 11</span>
+      </div>
+    </div>
+    <div class="cp-art" aria-hidden="true"><img id="cp-pigeon" alt=""></div>
+  </div>
+
+  <div class="cp-grid">
+    <article class="cp-card">
+      <h2>Para que serve</h2>
+      <ul>
+        <li><b>Tracker sempre à mão.</b> O app lembra o último perfil que você abriu, então suas partidas e seu MMR ficam a um clique.</li>
+        <li><b>Sabe quando você está jogando.</b> Um indicador mostra se o Deadlock está aberto.</li>
+        <li><b>Tudo do site, em janela própria.</b> Heróis, builds, Tracker e Mapa, sem abrir o navegador.</li>
+      </ul>
+    </article>
+    <article class="cp-card cp-safe">
+      <h2>Seguro para a sua conta</h2>
+      <ul>
+        <li>Não lê a memória do jogo e não injeta nada no Deadlock.</li>
+        <li>Não mexe nos arquivos do jogo.</li>
+        <li>Não pede sua senha da Steam. O login no site é o oficial da própria Steam.</li>
+      </ul>
+      <p>O app só confere se o processo do Deadlock está rodando, do mesmo jeito que o Gerenciador de Tarefas faz.</p>
+    </article>
+  </div>
+
+  <article class="cp-card cp-steps">
+    <h2>Como instalar</h2>
+    <ol>
+      <li><b>Baixe o ZIP</b> e extraia numa pasta.</li>
+      <li><b>Abra POMBO-GG.exe.</b> Deixe o app.html na mesma pasta.</li>
+      <li><b>Se o Windows avisar</b> que o app não é reconhecido, clique em "Mais informações" e depois em "Executar assim mesmo". O aviso aparece porque esta primeira versão ainda não tem assinatura digital.</li>
+    </ol>
+    <p class="cp-note">Para fechar o app, use o menu do ícone dele na bandeja do Windows. Ele precisa do Microsoft Edge, que já vem no Windows.</p>
+  </article>
+</section>
 <section id="partida" aria-labelledby="match-title" hidden>
   <a class="back-link" id="match-back" href="#tracker">← Tracker</a>
   <div id="match-page"></div>
@@ -3988,11 +4070,11 @@ function showSection() {
   const fromDirectory = Boolean(heroId?.[2]);
   const selectedHero = heroId ? data.find(hero => hero.id === Number(heroId[1])) : null;
   ++heroRequest;
-  const sections = {'':'inicio','#inicio':'inicio','#metodologia':'metodologia','#herois':'tier-list','#tier-list':'tier-list','#mapa':'mapa'};
+  const sections = {'':'inicio','#inicio':'inicio','#metodologia':'metodologia','#herois':'tier-list','#tier-list':'tier-list','#mapa':'mapa','#companion':'companion'};
   const trackerRoute = /^#tracker(?:\/(\d{1,10}))?$/.exec(location.hash);
   const matchRoute = /^#partida\/(\d{1,12})(?:\?de=(\d{1,10}))?$/.exec(location.hash);
   const section = selectedHero ? 'hero-page' : trackerRoute ? 'tracker' : matchRoute ? 'partida' : (sections[location.hash] ?? 'tier-list');
-  for (const id of ['inicio','tier-list','herois','metodologia','hero-page','tracker','mapa','partida']) {
+  for (const id of ['inicio','tier-list','herois','metodologia','hero-page','tracker','mapa','partida','companion']) {
     $(id).hidden = id !== section;
   }
   for (const link of document.querySelectorAll('.site-nav .nav-link')) {
@@ -4004,7 +4086,7 @@ function showSection() {
   else document.querySelector('.pombo-header-logo').removeAttribute('aria-current');
   if (showSection.previous && (showSection.previous === 'inicio' || section === 'inicio')) window.scrollTo(0,0);
   showSection.previous = section;
-  const titles = {inicio:'Início',partida:'Partida','tier-list':'Heróis',herois:'Heróis',metodologia:'Metodologia',tracker:'Tracker',mapa:'Mapa'};
+  const titles = {inicio:'Início',partida:'Partida','tier-list':'Heróis',herois:'Heróis',metodologia:'Metodologia',tracker:'Tracker',mapa:'Mapa',companion:'Companion'};
   document.title = 'POMBO.GG | ' + (selectedHero?.name ?? titles[section]);
   if (section === 'herois') renderHeroDirectory();
   if (section === 'mapa') openMap();
@@ -10753,6 +10835,17 @@ async function renderHeroMe(hero) {
     box.replaceChildren(trackerNode('h2','Você com ' + hero.name),sub,table);
   } catch { if (mine === heroMeRequest) box.replaceChildren(trackerNode('h2','Você com ' + hero.name),trackerNode('p','Seus números não carregaram agora.','me-muted')); }
 }
+</script>
+<script>
+// Companion: o botão reaproveita o mesmo ZIP do Download do cabeçalho (sem duplicar o arquivo)
+(function(){
+  const head = document.querySelector('.pombo-header-download');
+  const btn = document.getElementById('cp-download');
+  if (head && btn) { btn.href = head.href; btn.download = head.getAttribute('download') || 'POMBO-GG-Desktop-Windows.zip'; }
+  const logo = document.querySelector('.pombo-header-logo img');
+  const art = document.getElementById('cp-pigeon');
+  if (logo && art) art.src = logo.src;
+})();
 </script>
 </body>
 </html>
