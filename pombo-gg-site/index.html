@@ -3633,7 +3633,7 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
 </style>
 <style>
 /* ---------- Companion ---------- */
-.site-nav.pombo-header-nav .nav-link.nav-companion, .site-nav.pombo-header-nav .nav-link.nav-companion[aria-current="page"] { color:#62f8b5 !important; }
+.site-nav.pombo-header-nav .nav-link.nav-companion, .site-nav.pombo-header-nav .nav-link.nav-companion[aria-current="page"] { color:#62f8b5 !important; font-weight:800 !important; }
 .pombo-header-nav .nav-companion:hover { color:#9dffd3 !important; }
 #companion { max-width:1080px; margin:0 auto; padding:56px 24px 72px; }
 .cp-hero { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); align-items:center; gap:40px; margin-bottom:44px; }
@@ -10378,7 +10378,7 @@ window.addEventListener('hashchange',showSection);
 const steamAuth = (() => {
   const storageKey = 'deadlytics-steam';
   const returnKey = 'deadlytics-steam-return';
-  const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="15.5" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="15.5" r="2" fill="currentColor"/><path d="M10 14.6l3.3-3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const icon = '<svg class="steam-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658a3.4 3.4 0 0 1 1.912-.59q.094.001.188.006l2.861-4.142V8.91a4.53 4.53 0 0 1 4.524-4.524c2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911q.002.078.004.159a3.39 3.39 0 0 1-3.39 3.396 3.41 3.41 0 0 1-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0M7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25a2.551 2.551 0 0 0 3.337-3.324 2.547 2.547 0 0 0-3.255-1.413l1.523.63a1.878 1.878 0 0 1-1.445 3.467zm11.415-9.303a3.02 3.02 0 0 0-3.015-3.015 3.015 3.015 0 1 0 3.015 3.015m-5.273-.005a2.264 2.264 0 1 1 4.531 0 2.267 2.267 0 0 1-2.266 2.265 2.264 2.264 0 0 1-2.265-2.265"/></svg>';
   const read = () => { try { return JSON.parse(localStorage.getItem(storageKey) ?? 'null'); } catch { return null; } };
   const write = value => { try { value ? localStorage.setItem(storageKey,JSON.stringify(value)) : localStorage.removeItem(storageKey); } catch {} };
   const hosted = /^https?:$/.test(location.protocol);
@@ -10798,12 +10798,6 @@ renderHomeMe();
 let heroMeRequest = 0;
 let heroMeCurrent = null;
 document.addEventListener('pombo-auth',() => { if (heroMeCurrent && !$('hero-page').hidden) renderHeroMe(heroMeCurrent); });
-// média de souls/min do herói: só quando a API traz a duração somada das partidas; sem ela, a média fica em branco
-function heroAvgSoulsPerMin(avg) {
-  if (!avg?.total_net_worth) return null;
-  const secs = avg.total_duration_s ?? avg.total_match_duration_s ?? avg.total_time_played ?? avg.total_time_played_s;
-  return secs > 0 ? avg.total_net_worth / (secs / 60) : null;
-}
 async function renderHeroMe(hero) {
   const box = $('hero-me');
   if (!box) return;
@@ -10813,8 +10807,10 @@ async function renderHeroMe(hero) {
   box.hidden = false;
   box.replaceChildren(trackerNode('h2','Você com ' + hero.name),trackerNode('p','Carregando seus números…','me-muted'));
   try {
-    const [mineRows,all] = await Promise.all([getJson(api + '/players/hero-stats?account_ids=' + user.account + '&hero_ids=' + hero.id),
-      cachedHeroJson(analyticsUrl('hero-stats')).catch(() => [])]);
+    const [mineRows,all,metrics] = await Promise.all([getJson(api + '/players/hero-stats?account_ids=' + user.account + '&hero_ids=' + hero.id),
+      cachedHeroJson(analyticsUrl('hero-stats')).catch(() => []),
+      // média de souls/min do herói no mesmo elo e período (a hero-stats não traz a duração das partidas)
+      cachedHeroJson(analyticsUrl('player-stats/metrics',{hero_ids:hero.id})).catch(() => null)]);
     if (mine !== heroMeRequest) return;
     const me = (Array.isArray(mineRows) ? mineRows : []).find(r => r.hero_id === hero.id);
     if (!me || !me.matches_played) { box.replaceChildren(trackerNode('h2','Você com ' + hero.name),trackerNode('p','Você ainda não tem partidas com ' + hero.name + ' na API.','me-muted')); return; }
@@ -10825,7 +10821,7 @@ async function renderHeroMe(hero) {
       ['Abates por partida',me.kills / n,avg ? avg.total_kills / avg.matches : null,v => v.toFixed(1).replace('.',',')],
       ['Mortes por partida',me.deaths / n,avg ? avg.total_deaths / avg.matches : null,v => v.toFixed(1).replace('.',','),true],
       ['Assistências por partida',me.assists / n,avg ? avg.total_assists / avg.matches : null,v => v.toFixed(1).replace('.',',')],
-      ['Souls/min',me.networth_per_min,heroAvgSoulsPerMin(avg),v => Math.round(v).toLocaleString('pt-BR')],
+      ['Souls/min',me.networth_per_min,Number.isFinite(metrics?.net_worth_per_min?.avg) ? metrics.net_worth_per_min.avg : null,v => Math.round(v).toLocaleString('pt-BR')],
       ['Dano a heróis por partida',me.total_player_damage / n,avg ? avg.total_player_damage / avg.matches : null,v => compactNumber.format(v)],
       ['Precisão',me.accuracy,avg ? avg.total_shots_hit / (avg.total_shots_hit + avg.total_shots_missed) : null,v => percentage.format(v)]];
     const table = trackerNode('div',undefined,'hm-grid');
