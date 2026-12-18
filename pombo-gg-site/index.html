@@ -3584,6 +3584,15 @@ body.is-logged .pombo-header-actions .steam-auth { border-left:0 !important; mar
 .steam-auth .steam-dropdown .steam-logout { padding:10px 12px !important; font:600 14.5px var(--font-ui) !important; }
 .steam-auth .steam-user span { color:#f2f2f2 !important; }
 </style>
+<style>
+/* Tracker: busca sem a moldura em volta, só a pílula do campo e o botão */
+#tracker .tracker-search, #tracker:not(.has-player) .tracker-search, #tracker:not(.has-player) .tracker-search:focus-within { padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; gap:10px !important; }
+#tracker .tracker-search input { border:1px solid #ffffff1f !important; border-radius:999px !important; background:#ffffff08 !important; }
+#tracker .tracker-search input:focus { border-color:#62f8b5 !important; outline:none; }
+#tracker:not(.has-player) .tracker-search input { height:54px; }
+#tracker .tracker-submit { border-radius:999px !important; }
+#tracker:not(.has-player) .tracker-submit { height:54px; }
+</style>
 </head>
 <body>
 <header class="site-header">
