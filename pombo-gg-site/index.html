@@ -10798,6 +10798,12 @@ renderHomeMe();
 let heroMeRequest = 0;
 let heroMeCurrent = null;
 document.addEventListener('pombo-auth',() => { if (heroMeCurrent && !$('hero-page').hidden) renderHeroMe(heroMeCurrent); });
+// média de souls/min do herói: só quando a API traz a duração somada das partidas; sem ela, a média fica em branco
+function heroAvgSoulsPerMin(avg) {
+  if (!avg?.total_net_worth) return null;
+  const secs = avg.total_duration_s ?? avg.total_match_duration_s ?? avg.total_time_played ?? avg.total_time_played_s;
+  return secs > 0 ? avg.total_net_worth / (secs / 60) : null;
+}
 async function renderHeroMe(hero) {
   const box = $('hero-me');
   if (!box) return;
@@ -10819,7 +10825,7 @@ async function renderHeroMe(hero) {
       ['Abates por partida',me.kills / n,avg ? avg.total_kills / avg.matches : null,v => v.toFixed(1).replace('.',',')],
       ['Mortes por partida',me.deaths / n,avg ? avg.total_deaths / avg.matches : null,v => v.toFixed(1).replace('.',','),true],
       ['Assistências por partida',me.assists / n,avg ? avg.total_assists / avg.matches : null,v => v.toFixed(1).replace('.',',')],
-      ['Souls por partida',me.networth_per_min * mins / n,avg ? avg.total_net_worth / avg.matches : null,v => compactNumber.format(v)],
+      ['Souls/min',me.networth_per_min,heroAvgSoulsPerMin(avg),v => Math.round(v).toLocaleString('pt-BR')],
       ['Dano a heróis por partida',me.total_player_damage / n,avg ? avg.total_player_damage / avg.matches : null,v => compactNumber.format(v)],
       ['Precisão',me.accuracy,avg ? avg.total_shots_hit / (avg.total_shots_hit + avg.total_shots_missed) : null,v => percentage.format(v)]];
     const table = trackerNode('div',undefined,'hm-grid');
