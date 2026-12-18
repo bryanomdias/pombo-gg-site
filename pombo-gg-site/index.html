@@ -3593,6 +3593,20 @@ body.is-logged .pombo-header-actions .steam-auth { border-left:0 !important; mar
 #tracker .tracker-submit { border-radius:999px !important; }
 #tracker:not(.has-player) .tracker-submit { height:54px; }
 </style>
+<style>
+/* Tracker: botão de busca vira só a lupa */
+#tracker .tracker-submit { display:grid !important; place-items:center; padding:0 !important; min-width:0 !important; aspect-ratio:1; font-size:0 !important; background:#62f8b5 !important; color:#06110c !important; }
+#tracker:not(.has-player) .tracker-submit { width:54px !important; height:54px !important; }
+#tracker.has-player .tracker-search .tracker-submit { width:40px !important; height:40px !important; margin-left:8px; }
+#tracker .tracker-submit svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+#tracker.has-player .tracker-submit svg { width:18px; height:18px; }
+#tracker .tracker-submit:hover { filter:brightness(1.08); }
+#tracker .tracker-submit:focus-visible { outline:2px solid #62f8b5; outline-offset:3px; }
+</style>
+<style>
+#tracker .tracker-search-icon { display:none !important; }
+#tracker .tracker-search input { padding-left:22px !important; }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -3796,7 +3810,7 @@ body.is-logged .pombo-header-actions .steam-auth { border-left:0 !important; mar
   <h1 id="tracker-title">Tracker</h1>
   <form id="tracker-search" class="tracker-search">
     <label><span class="tracker-search-label">Jogador</span><svg class="tracker-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="tracker-query" type="search" placeholder="steamcommunity.com/id/nick" maxlength="100" autocomplete="off" required></label>
-    <button class="tracker-submit" type="submit">Buscar</button>
+    <button class="tracker-submit" type="submit" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
   </form>
   <div id="tracker-results" class="tracker-results"></div>
   <p id="tracker-status" role="status"></p>
