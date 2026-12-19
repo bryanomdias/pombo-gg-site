@@ -3768,22 +3768,47 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
 .hm-tabs button[aria-pressed="true"] { background:#62f8b5; color:#06140e; }
 .hm-tabs button:focus-visible { outline:2px solid #62f8b5; outline-offset:2px; }
 /* heróis */
-.hm-tier { left:0; top:40px; width:450px; transform:translateZ(60px); }
-.hm-tier-row { display:grid; grid-template-columns:64px 1fr; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #ffffff10; }
-.hm-tier-l { font:400 40px/1 "Notable",var(--font-head); text-align:center; color:#7ff6c7; }
-.hm-tier-l[data-tier="S+"] { color:#ffc233; } .hm-tier-l[data-tier="A"] { color:#29b6ff; }
-.hm-tier-faces { display:flex; gap:10px; }
-.hm-tier-hero { display:grid; justify-items:center; gap:4px; }
-.hm-tier-hero small { color:#a0b3aa; font:600 11px var(--font-ui); }
-.hm-tier .hm-face { width:52px; height:52px; border-radius:12px; }
-.hm-hero { left:470px; top:0; width:250px; transform:translateZ(110px); }
-.hm-hero-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
-.hm-face-xl { width:62px !important; height:62px !important; border-radius:14px !important; }
-.hm-hero-head b { display:block; font:800 22px/1.1 var(--font-head); } .hm-hero-head small { color:#ffc233; font:700 12px var(--font-ui); }
-.hm-mu { left:480px; top:300px; width:240px; transform:translateZ(90px); }
-.hm-mu-row { display:grid; grid-template-columns:32px 1fr auto; align-items:center; gap:10px; padding:7px 0; border-top:1px solid #ffffff10; font-size:13.5px; }
-.hm-mu-row b { color:#39ffb0; font:700 14px var(--font-ui); }
-.hm-face-sm { width:32px !important; height:32px !important; }
+.hm-tbl { left:0; top:150px; width:500px; padding:14px 16px 10px; transform:translateZ(60px); }
+.hm-tbl-head { display:grid; grid-template-columns:150px 1fr 90px 70px 64px; padding:0 0 8px; color:#a0b3aa; font:600 11px var(--font-ui); border-bottom:1px solid #ffffff12; }
+.hm-tbl-head span:first-child { grid-column:1 / 3; padding-left:96px; } .hm-tbl-head span:nth-child(n+2) { text-align:center; }
+.hm-tbl-tier { display:grid; grid-template-columns:78px 1fr; align-items:start; padding:10px 0 4px; }
+.hm-tbl-l b { display:block; font:400 46px/1 "Notable",var(--font-head); color:#f0c674; }
+.hm-tbl-tier[data-tier="S+"] .hm-tbl-l b { background:linear-gradient(110deg,#ffd1ef,#d2bcff 16%,#a7e6ff 32%,#b5ffd8 48%,#fff2a8 62%,#ffc2dc 78%,#c7b6ff); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 12px #c7b6ff55); }
+.hm-tbl-l small { color:#a0b3aa; font-size:11px; }
+.hm-tbl-rows { display:grid; gap:6px; }
+.hm-tbl-row { display:grid; grid-template-columns:16px 40px 1fr 90px 70px 64px; align-items:center; gap:10px; min-height:52px; padding:4px 8px 4px 0; border-left:3px solid #f0c674; border-radius:3px; background:linear-gradient(90deg,#f0c67414,transparent 40%),#11171e; }
+.hm-tbl-tier[data-tier="S+"] .hm-tbl-row { border-left-color:#c7b6ff; background:linear-gradient(90deg,#c7b6ff1c,transparent 40%),#11171e; }
+.hm-tbl-rank { color:#a0b3aa; font:600 11px var(--font-ui); text-align:center; padding-left:4px; }
+.hm-tbl-art { width:40px; height:46px; border-radius:4px; overflow:hidden; background:#1b2222; display:block; }
+.hm-tbl-art img { width:100%; height:100%; object-fit:cover; object-position:50% 0; }
+.hm-tbl-row strong { font:700 14px var(--font-ui); }
+.hm-tbl-wr { text-align:center; }
+.hm-tbl-wr b { font:700 19px/1 "Retail Demo","Barlow Condensed",var(--font-ui); color:#9fe2c5; }
+.hm-tbl-wr i { position:relative; display:block; height:3px; margin:6px auto 0; width:76px; border-radius:2px; background:#2a3640; }
+.hm-tbl-wr i::after { content:""; position:absolute; top:0; bottom:0; left:50%; width:var(--w); border-radius:2px; background:#9fe2c5; }
+.hm-rate { text-align:center; font:700 15px "Retail Demo","Barlow Condensed",var(--font-ui); color:#dfe6e2; }
+.hm-rate[data-l="up"] { color:#9fe2c5; } .hm-rate[data-l="hi"] { color:#ff6b7f; } .hm-rate[data-l="mid"] { color:#ffa24a; }
+.hm-hp { left:420px; top:0; width:320px; transform:translateZ(110px); }
+.hm-hp-top { display:flex; gap:14px; align-items:center; margin-bottom:14px; }
+.hm-hp-art { width:72px; height:78px; border-radius:4px; overflow:hidden; background:#1b2222; flex:none; display:block; }
+.hm-hp-art img { width:100%; height:100%; object-fit:cover; object-position:50% 0; }
+.hm-hp-tag { margin:0 0 6px; display:flex; gap:8px; align-items:baseline; font-size:11px; color:#a0b3aa; white-space:nowrap; }
+.hm-hp-tag b { font:700 14px "Retail Demo","Barlow Condensed",var(--font-ui); background:linear-gradient(110deg,#ffd1ef,#d2bcff,#a7e6ff,#b5ffd8,#fff2a8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.hm-hp-word { display:block; height:38px; max-width:200px; object-fit:contain; object-position:left; }
+.hm-hp-name { font:800 34px/1 var(--font-head); }
+.hm-hp-met { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid #ffffff12; }
+.hm-hp-met div { padding:10px 10px 4px 0; } .hm-hp-met div + div { padding-left:12px; border-left:1px solid #ffffff12; }
+.hm-hp-met small { display:block; color:#a0b3aa; font-size:11px; margin-bottom:4px; }
+.hm-hp-met b { font:700 24px/1 "Retail Demo","Barlow Condensed",var(--font-ui); } .hm-hp-met b.is-mint { color:#9fe2c5; }
+.hm-hp-met i { display:block; position:relative; height:3px; margin-top:8px; width:80%; background:#2a3640; border-radius:2px; }
+.hm-hp-met i::after { content:""; position:absolute; left:50%; top:-3px; width:1px; height:9px; background:#dfe6e2; }
+.hm-hl { left:530px; top:330px; width:240px; padding:10px 16px; transform:translateZ(90px); }
+.hm-hl-row { display:flex; align-items:center; gap:12px; padding:9px 0; } .hm-hl-row + .hm-hl-row { border-top:1px solid #ffffff10; }
+.hm-hl-art { width:38px; height:38px; border-radius:50%; overflow:hidden; background:#1b2222; flex:none; display:block; }
+.hm-hl-art img { width:100%; height:100%; object-fit:cover; object-position:50% 10%; }
+.hm-hl-row b { display:block; font:700 20px/1 "Retail Demo","Barlow Condensed",var(--font-ui); }
+.hm-hl-row b[data-tone="mint"] { color:#fff; } .hm-hl-row b[data-tone="soul"] { color:#9cf6d8; }
+.hm-hl-row small { color:#a0b3aa; font-size:11px; } .hm-hl-row small strong { color:#fff; }
 /* builds */
 .hm-build { left:0; top:30px; width:480px; transform:translateZ(60px); }
 .hm-build-head { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
@@ -11164,28 +11189,50 @@ async function matchMechFill(box,player,info) {
   list.classList.add('hm-main');
   const scTracker = el('div','hm-scene is-on'); scTracker.dataset.scene = 'tracker';
   scTracker.append(radar,sum,list);
-  // ---- cena: heróis ----
+  // ---- cena: heróis (mesmo visual da tier list e da página do herói) ----
   const scHeroes = el('div','hm-scene'); scHeroes.dataset.scene = 'heroes';
-  const tier = el('div','hm-card hm-tier hm-main');
-  tier.append(el('h3',null,'Ranking de heróis'));
-  for (const [letter,heroes] of [['S+',[[3,56.1],[13,55.4],[15,55.2],[66,55.0]]],['S',[[1,54.6],[17,54.3],[4,54.1],[7,54.0],[63,53.8]]],['A',[[6,53.1],[11,52.9],[20,52.6],[14,52.4],[60,52.2]]]]) {
-    const row = el('div','hm-tier-row');
-    const L = el('b','hm-tier-l',letter); L.dataset.tier = letter;
-    const faces = el('div','hm-tier-faces');
-    for (const [id,wr] of heroes) { const f = el('div','hm-tier-hero'); let face; try { face = trackerHeroIcon(id,'hm-face'); } catch { face = el('span','hm-face'); } f.append(face,el('small',null,nf(wr,1) + '%')); faces.append(f); }
-    row.append(L,faces); tier.append(row);
+  const heroArt = (id,cls) => {
+    const box = el('span',cls);
+    const gloat = (typeof data !== 'undefined' ? data : []).find(h => h.id === id)?.gloat;
+    let src = []; try { src = trackerHero(id).sources; } catch {}
+    appendArtwork(box,[gloat,...src].filter(Boolean));
+    return box;
+  };
+  const tbl = el('div','hm-card hm-tbl hm-main');
+  const th = el('div','hm-tbl-head'); for (const t of ['Herói','Win rate','Pick rate','Ban rate']) th.append(el('span',null,t));
+  tbl.append(th);
+  const tiers = [['S+',[[2,'Seven',55.4,43.5,4.3]]],['S',[[67,'Paige',54.9,40.6,3.5],[76,'Graves',54.8,38.9,21.8],[88,'Baba',54.6,5.3,9.2]]]];
+  let rank = 0;
+  for (const [letter,rows] of tiers) {
+    const block = el('div','hm-tbl-tier'); block.dataset.tier = letter;
+    const lab = el('div','hm-tbl-l'); lab.append(el('b',null,letter),el('small',null,rows.length + (rows.length === 1 ? ' herói' : ' heróis')));
+    const body = el('div','hm-tbl-rows');
+    for (const [id,name,wr,pick,ban] of rows) {
+      const r = el('div','hm-tbl-row');
+      const w = el('div','hm-tbl-wr'); w.append(el('b',null,nf(wr,1) + '%')); const bar = el('i'); bar.style.setProperty('--w',((wr - 50) * 6).toFixed(1) + '%'); w.append(bar);
+      const lvl = v => v >= 20 ? 'hi' : v >= 8 ? 'mid' : 'lo';
+      const pk = el('span','hm-rate',nf(pick,1) + '%'); pk.dataset.l = pick >= 20 ? 'up' : 'flat';
+      const bn = el('span','hm-rate',nf(ban,1) + '%'); bn.dataset.l = lvl(ban);
+      r.append(el('span','hm-tbl-rank',String(++rank)),heroArt(id,'hm-tbl-art'),el('strong',null,name),w,pk,bn);
+      body.append(r);
+    }
+    block.append(lab,body); tbl.append(block);
   }
-  const heroCard = el('div','hm-card hm-hero');
-  let big; try { big = trackerHeroIcon(3,'hm-face hm-face-xl'); } catch { big = el('span','hm-face hm-face-xl'); }
-  const hn = el('div','hm-hero-head'); const hnt = el('div'); hnt.append(el('b',null,'Vindicta'),el('small',null,'Tier S+ · #1'));
-  hn.append(big,hnt);
-  const hg = el('div','hm-sum-grid');
-  for (const [k,v] of [['Win rate',nf(56.1,1) + '%'],['Pick rate',nf(7.2,1) + '%'],['Ban rate',nf(3.1,1) + '%'],['KDA',nf(2.81,2)]]) { const c = el('div'); c.append(el('small',null,k),el('b',null,v)); hg.append(c); }
-  heroCard.append(hn,hg);
-  const mu = el('div','hm-card hm-mu');
-  mu.append(el('h3',null,'Bons matchups'));
-  for (const [id,d] of [[52,4.2],[18,3.6],[25,2.9]]) { const r = el('div','hm-mu-row'); let f; try { f = trackerHeroIcon(id,'hm-face hm-face-sm'); } catch { f = el('span','hm-face hm-face-sm'); } const nm = el('span','hm-mu-name'); try { nm.textContent = trackerHero(id).name; } catch {} r.append(f,nm,el('b',null,'+' + nf(d,1) + '%')); mu.append(r); }
-  scHeroes.append(mu,heroCard,tier);
+  const hp = el('div','hm-card hm-hp');
+  const hpTop = el('div','hm-hp-top');
+  const hpTxt = el('div'); const tag = el('p','hm-hp-tag'); tag.append(el('b',null,'Tier S+'),el('span',null,'#1 de 44 no ranking ajustado'));
+  const word = el('img','hm-hp-word'); word.alt = 'Seven'; word.src = 'https://cdn.deadlock.wiki/Seven_name.svg'; word.onerror = () => word.replaceWith(el('b','hm-hp-name','Seven'));
+  hpTxt.append(tag,word); hpTop.append(heroArt(2,'hm-hp-art'),hpTxt);
+  const met = el('div','hm-hp-met');
+  for (const [k,v,mint] of [['Win rate',nf(55.4,1) + '%',true],['Pick rate',nf(43.5,1) + '%'],['Ban rate',nf(4.3,1) + '%']]) { const c = el('div'); const b = el('b',null,v); if (mint) b.className = 'is-mint'; c.append(el('small',null,k),b); if (mint) { const t = el('i'); c.append(t); } met.append(c); }
+  hp.append(hpTop,met);
+  const hl = el('div','hm-card hm-hl');
+  for (const [id,val,name,what,tone] of [[2,nf(55.4,1) + '%','Seven','maior win rate','mint'],[13,nf(30,1) + '%','Haze','mais banido',''],[65,'+909','Venator','melhor lane aos 15 min','soul']]) {
+    const r = el('div','hm-hl-row'); const t = el('div'); const v = el('b',null,val); if (tone) v.dataset.tone = tone;
+    const sub = el('small'); sub.append(el('strong',null,name),', ' + what); t.append(v,sub);
+    r.append(heroArt(id,'hm-hl-art'),t); hl.append(r);
+  }
+  scHeroes.append(hl,hp,tbl);
   // ---- cena: builds ----
   const scBuilds = el('div','hm-scene'); scBuilds.dataset.scene = 'builds';
   const build = el('div','hm-card hm-build hm-main');
