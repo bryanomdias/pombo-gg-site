@@ -11086,9 +11086,11 @@ const POMBO_I18N = {"Carregando a média…":["Loading the average…","Cargando
     [/(\d[\d.,]*) de (\d[\d.,]*)/g,col === 0 ? '$1 of $2' : '$1 de $2'],
     [/(\d+) a (\d+) min/g,col === 0 ? '$1 to $2 min' : '$1 a $2 min'],
     W('em','in','en'),W('com','with','con'),W('das','of','de las'),W('dos','of','de los'),
-    W('da','of','de la'),W('do','of','del'),W('de','of','de'),W('e','and','y'),W('ou','or','o'),W('não','not','no'),W('sem','without','sin')
+    W('da','of','de la'),W('do','of','del'),W('de','of','de'),W('e','and','y'),W('ou','or','o'),W('não','not','no'),W('sem','without','sin'),
+    W('aos','at','a los'),W('acima','above','por encima'),W('abaixo','below','por debajo'),W('pontos','points','puntos'),W('observado','seen','visto'),W('às','at','a las')
   ];
   const fixGap = g => { for (const [rx,r] of gapRules) g = g.replace(rx,r); return g; };
+  for (const [w,en,es] of [['e','and','y'],['de','of','de'],['ou','or','o'],['com','with','con'],['em','in','en'],['aos','at','a los'],['pontos','points','puntos'],['vs.','vs.','vs.']]) exact.set(w,col === 0 ? en : es);
   const memo = new Map();
   function translateKey(key) {
     if (exact.has(key)) return exact.get(key);
@@ -11136,7 +11138,7 @@ const POMBO_I18N = {"Carregando a média…":["Loading the average…","Cargando
     let n;
     while ((n = w.nextNode())) n.nodeType === 3 ? doText(n) : doAttrs(n);
   }
-  const fixTitle = () => { const t = translate(document.title); if (t !== document.title) document.title = t; };
+  const fixTitle = () => { const parts = document.title.split(' | '); const t = parts.map(p => translate(p)).join(' | '); if (t !== document.title) document.title = t; };
   function start() {
     walk(document.body);
     fixTitle();
