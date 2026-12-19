@@ -3836,6 +3836,64 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
 .home-mocks.is-compact .hm-scene > .hm-card:not(.hm-main) { display:none; }
 .home-mocks.is-compact .hm-main { left:0 !important; top:0 !important; width:470px; }
 </style>
+<style>
+/* ---------- Home logada: painel pessoal ---------- */
+body.home-logged #inicio .home-mocks { display:none !important; }
+body.home-logged #inicio:not([hidden]) { height:auto !important; min-height:calc(100svh - var(--v3-hdr)); overflow:visible !important; }
+body.home-logged #inicio .home-intro { align-items:start !important; }
+body.home-logged #inicio .home-copy.is-me { width:min(1180px,100% - 48px) !important; max-width:none !important; margin:0 auto !important; padding:32px 0 48px !important; }
+body.home-logged #inicio .home-scroll { display:none !important; }
+body.home-logged { overflow:auto !important; }
+.home-me { max-width:none !important; gap:22px !important; }
+.home-me .me-head { display:flex; align-items:center; gap:16px; }
+.home-me .me-head img { width:56px; height:56px; border-radius:50%; }
+.home-me .me-head small { color:#7ff6c7; font:600 13px var(--font-ui); }
+.home-me .me-head h1 { margin:2px 0 0 !important; font:800 34px/1.05 var(--font-head) !important; }
+.me-actions { margin-left:auto; display:flex; gap:10px; }
+.me-ghost { padding:11px 18px; border-radius:8px; border:1px solid #ffffff24; color:#f4f5f4 !important; font:600 15px var(--font-ui); text-decoration:none; }
+.me-ghost:hover { border-color:#ffffff50; }
+.me-grid { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr); gap:18px; align-items:start; }
+.me-side, .me-main { display:grid; gap:18px; }
+.me-card { padding:18px 20px; border-radius:14px; background:linear-gradient(180deg,#111616,#0b0e0e); border:1px solid #ffffff12; }
+.me-card h2 { margin:0 0 14px !important; font:800 19px/1 var(--font-head) !important; color:#fff; }
+.me-rank-top { display:flex; align-items:center; gap:14px; }
+.me-rank-icon { width:72px; height:72px; object-fit:contain; }
+.me-rank-name { display:block; color:var(--rank,#a0b3aa); font:800 13px var(--font-ui); text-transform:none; }
+.me-mmr { display:block; font:700 38px/1 "Retail Demo","Barlow Condensed",var(--font-ui); color:#fff; }
+.me-rank-strip { display:grid; grid-template-columns:1fr 1fr; margin-top:14px; border-top:1px solid #ffffff12; }
+.me-rank-strip div { padding:10px 0 0; } .me-rank-strip div + div { padding-left:14px; border-left:1px solid #ffffff12; }
+.me-rank-strip b { display:block; font:700 22px/1 "Retail Demo","Barlow Condensed",var(--font-ui); }
+.me-rank-strip b.up { color:#39ffb0; } .me-rank-strip b.down { color:#ff5d84; }
+.me-rank-strip small { color:#a0b3aa; font-size:12px; }
+.me-spark { display:block; width:100%; height:54px; margin-top:12px; }
+.me-spark-a { fill:#62f8b51a; } .me-spark-l { fill:none; stroke:#62f8b5; stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+.me-rows { display:grid; gap:6px; }
+.me-row { display:grid; grid-template-columns:130px 40px 1fr 110px 14px; align-items:center; gap:14px; padding:9px 14px; border-radius:10px; border-left:3px solid #ff3d6e; background:linear-gradient(90deg,#ff3d6e14,#ffffff05 45%); color:#f4f5f4 !important; text-decoration:none; }
+.me-row.is-win { border-left-color:#39ffb0; background:linear-gradient(90deg,#39ffb012,#ffffff05 45%); }
+.me-row:hover { background-color:#ffffff0a; }
+.me-row-res b { display:block; font:800 15px/1.1 var(--font-ui); color:#ff5d84; } .me-row.is-win .me-row-res b { color:#39ffb0; }
+.me-row small { display:block; margin-top:3px; color:#a0b3aa; font-size:12px; }
+.me-row-hero { width:40px !important; height:40px !important; border-radius:50% !important; overflow:hidden; }
+.me-row-kda b, .me-row-souls b { font:700 15px/1.1 var(--font-ui); font-variant-numeric:tabular-nums; }
+.me-row-souls { text-align:right; }
+.me-row-chev { color:#a0b3aa; }
+.me-hero-rows { display:grid; gap:4px; }
+.me-hero-row { display:grid; grid-template-columns:38px 1fr 90px; align-items:center; gap:12px; padding:7px 8px; border-radius:10px; color:#f4f5f4 !important; text-decoration:none; }
+.me-hero-row:hover { background:#ffffff08; }
+.me-hero-ic { width:38px !important; height:38px !important; border-radius:9px !important; overflow:hidden; }
+.me-hero-row b { display:block; font:700 14px var(--font-ui); } .me-hero-row small { color:#a0b3aa; font-size:12px; }
+.me-hero-wr { text-align:right; }
+.me-hero-wr b { font:700 17px/1 "Retail Demo","Barlow Condensed",var(--font-ui); }
+.me-hero-wr b[data-tone="up"] { color:#39ffb0; } .me-hero-wr b[data-tone="down"] { color:#ff5d84; }
+.me-hero-wr i { position:relative; display:block; height:3px; margin-top:6px; border-radius:2px; background:#2a3640; }
+.me-hero-wr i::after { content:""; position:absolute; inset:0 auto 0 0; width:var(--w); background:#9fe2c5; border-radius:inherit; }
+.me-favbox h2 { margin:0 0 12px !important; }
+@media (max-width:900px) {
+  .me-grid { grid-template-columns:1fr; }
+  .home-me .me-head { flex-wrap:wrap; } .me-actions { margin-left:0; width:100%; }
+  .me-row { grid-template-columns:96px 36px 1fr 70px; gap:10px; padding:8px 10px; } .me-row-chev { display:none; }
+}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -10829,22 +10887,36 @@ async function renderHomeMe() {
   const box = $('home-me'), copy = document.querySelector('#inicio .home-copy');
   const user = pomboUser();
   if (!box || !copy) return;
-  if (!user?.account) { ++homeMeRequest; box.hidden = true; box.replaceChildren(); copy.classList.remove('is-me'); return; }
+  if (!user?.account) { ++homeMeRequest; box.hidden = true; box.replaceChildren(); copy.classList.remove('is-me'); document.body.classList.remove('home-logged'); return; }
   const mine = ++homeMeRequest;
   copy.classList.add('is-me');
+  document.body.classList.add('home-logged');
   box.hidden = false;
   const account = user.account;
-  const head = trackerNode('div',undefined,'me-head');
+  const N = (tag,text,cls) => trackerNode(tag,text,cls);
+  const card = (cls,title) => { const c = N('section',undefined,'me-card ' + cls); if (title) c.append(N('h2',title)); return c; };
+  // topo: saudação e atalhos
+  const head = N('div',undefined,'me-head');
   if (user.avatar?.startsWith?.('https://')) { const img = document.createElement('img'); img.src = user.avatar; img.alt = ''; img.referrerPolicy = 'no-referrer'; head.append(img); }
-  const hello = trackerNode('div'); hello.append(trackerNode('small','Bem-vindo de volta'),trackerNode('h1',user.name || 'Jogador'));
-  head.append(hello);
-  const stats = trackerNode('div',undefined,'me-stats');
-  const recent = trackerNode('div',undefined,'me-block');
-  recent.append(trackerNode('h2','Últimas partidas'),trackerNode('p','Carregando…','me-muted'));
-  const heroesBox = trackerNode('div',undefined,'me-block');
-  const favBox = trackerNode('div',undefined,'me-block me-favbox');
-  const open = trackerNode('a','Abrir meu perfil completo','me-open'); open.href = '#tracker/' + account;
-  box.replaceChildren(head,stats,recent,heroesBox,favBox,open);
+  const hello = N('div'); hello.append(N('small','Bem-vindo de volta'),N('h1',user.name || 'Jogador'));
+  const actions = N('div',undefined,'me-actions');
+  const open = N('a','Abrir meu perfil completo','me-open'); open.href = '#tracker/' + account;
+  const heroesLink = N('a','Explorar heróis','me-ghost'); heroesLink.href = '#herois';
+  actions.append(heroesLink,open);
+  head.append(hello,actions);
+  // cartões
+  const rankCard = card('me-rank','Rank');
+  rankCard.append(N('p','Carregando…','me-muted'));
+  const recent = card('me-recent','Últimas partidas');
+  recent.append(N('p','Carregando…','me-muted'));
+  const heroesBox = card('me-heroes-card','Seus heróis');
+  heroesBox.append(N('p','Carregando…','me-muted'));
+  const favBox = N('div',undefined,'me-card me-favbox');
+  const grid = N('div',undefined,'me-grid');
+  const side = N('div',undefined,'me-side'); side.append(rankCard,heroesBox);
+  const main = N('div',undefined,'me-main'); main.append(recent,favBox);
+  grid.append(side,main);
+  box.replaceChildren(head,grid);
   renderHomeFavs(favBox);
   try {
     const [history,ranks,heroStats] = await Promise.all([
@@ -10854,48 +10926,72 @@ async function renderHomeMe() {
     if (mine !== homeMeRequest) return;
     const rank = Array.isArray(ranks) ? ranks[0] : null;
     const matches = (Array.isArray(history) ? history : []).sort((a,b) => b.start_time - a.start_time);
-    // MMR atual e variação de 30 dias, voltando pelos deltas das ranqueadas
-    const stat = (value,label,cls,color) => { const el = trackerNode('span',undefined,'me-stat ' + (cls || '')); el.append(trackerNode('b',value),trackerNode('small',label)); if (color) el.style.setProperty('--c',color); return el; };
-    const items = [];
+    // rank: ícone, MMR atual e o caminho dos últimos 30 dias
     const anchor = rank?.last_match;
+    const info = rank?.rank > 0 ? trackerRankInfo(rank) : null;
+    const top = N('div',undefined,'me-rank-top');
+    const icon = document.createElement('img'); icon.alt = ''; icon.src = info?.image || OBSCURUS_ICON; icon.className = 'me-rank-icon';
+    if (info?.color) icon.style.filter = 'drop-shadow(0 0 14px ' + info.color + '66)';
+    const rt = N('div'); rt.append(N('small',info ? info.name : 'Sem rank','me-rank-name'));
+    top.append(icon,rt);
+    rankCard.replaceChildren(N('h2','Rank'),top);
+    if (info?.color) rankCard.style.setProperty('--rank',info.color);
     if (anchor?.player_rank_final_flat_progress) {
       const ranked = matches.filter(m => m.match_mode === 4 && Number.isFinite(m.ranked_delta));
       const at = ranked.findIndex(m => String(m.match_id) === String(anchor.match_id));
       let mmr = anchor.player_rank_final_flat_progress, change = 0, wins = 0, losses = 0;
       const monthAgo = Date.now() / 1000 - 30 * 86400;
-      if (at >= 0) for (const m of ranked.slice(at)) { if (m.start_time < monthAgo) break; change += m.ranked_delta; m.ranked_delta > 0 ? wins++ : losses++; }
-      const info = rank.rank > 0 ? trackerRankInfo(rank) : null;
-      items.push(stat(trackerNumber.format(mmr),info ? info.name : 'MMR','is-mmr',info?.color));
-      items.push(stat((change >= 0 ? '+' : '−') + trackerNumber.format(Math.abs(change)),'MMR em 30 dias',change >= 0 ? 'up' : 'down'));
-      items.push(stat(wins + 'V ' + losses + 'D','ranqueadas em 30 dias'));
+      const path = [mmr];
+      if (at >= 0) for (const m of ranked.slice(at)) { if (m.start_time < monthAgo) break; change += m.ranked_delta; m.ranked_delta > 0 ? wins++ : losses++; path.push(path[path.length - 1] - m.ranked_delta); }
+      rt.append(N('b',trackerNumber.format(mmr),'me-mmr'));
+      const strip = N('div',undefined,'me-rank-strip');
+      const c1 = N('div'); c1.append(N('b',(change >= 0 ? '+' : '−') + trackerNumber.format(Math.abs(change)),change >= 0 ? 'up' : 'down'),N('small','MMR em 30 dias'));
+      const c2 = N('div'); c2.append(N('b',wins + 'V ' + losses + 'D'),N('small','ranqueadas em 30 dias'));
+      strip.append(c1,c2);
+      rankCard.append(strip);
+      if (path.length > 2) {
+        const pts = path.reverse(), lo = Math.min(...pts), hi = Math.max(...pts), W = 300, H = 54;
+        const xy = pts.map((v,i) => [(i / (pts.length - 1)) * W,H - 4 - ((v - lo) / Math.max(1,hi - lo)) * (H - 8)]);
+        const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS,'svg');
+        svg.setAttribute('viewBox','0 0 ' + W + ' ' + H); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('class','me-spark'); svg.setAttribute('aria-hidden','true');
+        const area = document.createElementNS(NS,'path'); area.setAttribute('d','M0,' + H + ' L' + xy.map(p => p.join(',')).join(' L') + ' L' + W + ',' + H + ' Z'); area.setAttribute('class','me-spark-a');
+        const line = document.createElementNS(NS,'polyline'); line.setAttribute('points',xy.map(p => p.join(',')).join(' ')); line.setAttribute('class','me-spark-l');
+        svg.append(area,line); rankCard.append(svg);
+      }
     } else {
       const last20 = matches.slice(0,20), w = last20.filter(m => m.match_result === m.player_team).length;
-      items.push(stat(last20.length ? Math.round(100 * w / last20.length) + '%' : '—','vitórias nas últimas ' + last20.length));
-      items.push(stat(String(matches.length),'partidas no histórico'));
+      const strip = N('div',undefined,'me-rank-strip');
+      const c1 = N('div'); c1.append(N('b',last20.length ? Math.round(100 * w / last20.length) + '%' : '—'),N('small','vitórias nas últimas ' + last20.length));
+      const c2 = N('div'); c2.append(N('b',String(matches.length)),N('small','partidas no histórico'));
+      strip.append(c1,c2); rankCard.append(strip);
     }
-    stats.replaceChildren(...items);
-    // últimas partidas
-    const list = trackerNode('ul',undefined,'me-matches');
-    for (const m of matches.slice(0,5)) {
+    // últimas partidas, no mesmo estilo do Tracker
+    const list = N('div',undefined,'me-rows');
+    for (const m of matches.slice(0,6)) {
       const win = m.match_result === m.player_team;
-      const li = trackerNode('li'); li.dataset.outcome = win ? 'win' : 'loss';
-      const a = trackerNode('a'); a.href = '#partida/' + m.match_id + '?de=' + account;
-      a.append(trackerHeroIcon(m.hero_id,'tp-hero me-hero'),trackerNode('b',trackerHero(m.hero_id).name),trackerNode('span',win ? 'Vitória' : 'Derrota','me-res'),
-        trackerNode('span',[m.player_kills,m.player_deaths,m.player_assists].join(' / '),'me-kda'),trackerNode('small',trackerAgo(m.start_time),'me-ago'));
-      li.append(a); list.append(li);
+      const a = N('a',undefined,'me-row ' + (win ? 'is-win' : 'is-loss')); a.href = '#partida/' + m.match_id + '?de=' + account;
+      const res = N('div',undefined,'me-row-res'); res.append(N('b',win ? 'Vitória' : 'Derrota'),N('small',trackerModeLabel(m.match_mode,m.game_mode) + ' · ' + trackerClock(m.match_duration_s ?? 0)));
+      const kda = N('div',undefined,'me-row-kda'); kda.append(N('b',[m.player_kills,m.player_deaths,m.player_assists].join(' / ')),N('small',trackerHero(m.hero_id).name));
+      const souls = N('div',undefined,'me-row-souls'); souls.append(N('b',m.net_worth ? compactNumber.format(m.net_worth) : '—'),N('small',trackerAgo(m.start_time)));
+      a.append(res,trackerHeroIcon(m.hero_id,'tp-hero me-row-hero'),kda,souls,N('span','›','me-row-chev'));
+      list.append(a);
     }
-    recent.replaceChildren(trackerNode('h2','Últimas partidas'),matches.length ? list : trackerNode('p','A API ainda não tem partidas suas. Jogue com o app POMBO.GG Sync aberto para elas aparecerem.','me-muted'));
-    // heróis mais jogados
-    const top = (Array.isArray(heroStats) ? heroStats : []).sort((a,b) => b.matches_played - a.matches_played).slice(0,4);
-    if (top.length) {
-      const row = trackerNode('div',undefined,'me-heroes');
-      for (const h of top) {
-        const a = trackerNode('a',undefined,'me-herochip'); a.href = '#heroi/' + h.hero_id;
-        a.append(trackerHeroIcon(h.hero_id,'tp-hero'),trackerNode('b',trackerHero(h.hero_id).name),trackerNode('small',h.matches_played + ' partidas · ' + Math.round(100 * h.wins / Math.max(1,h.matches_played)) + '%'));
-        row.append(a);
+    recent.replaceChildren(N('h2','Últimas partidas'),matches.length ? list : N('p','A API ainda não tem partidas suas. Jogue com o app POMBO.GG Sync aberto para elas aparecerem.','me-muted'));
+    // heróis mais jogados, com win rate
+    const topHeroes = (Array.isArray(heroStats) ? heroStats : []).sort((a,b) => b.matches_played - a.matches_played).slice(0,4);
+    if (topHeroes.length) {
+      const rows = N('div',undefined,'me-hero-rows');
+      for (const h of topHeroes) {
+        const wr = h.wins / Math.max(1,h.matches_played);
+        const a = N('a',undefined,'me-hero-row'); a.href = '#heroi/' + h.hero_id;
+        const t = N('div'); t.append(N('b',trackerHero(h.hero_id).name),N('small',h.matches_played + ' partidas'));
+        const w = N('div',undefined,'me-hero-wr'); const v = N('b',Math.round(100 * wr) + '%'); v.dataset.tone = wr >= .52 ? 'up' : wr <= .48 ? 'down' : 'even';
+        const bar = N('i'); bar.style.setProperty('--w',(wr * 100).toFixed(1) + '%'); w.append(v,bar);
+        a.append(trackerHeroIcon(h.hero_id,'tp-hero me-hero-ic'),t,w);
+        rows.append(a);
       }
-      heroesBox.replaceChildren(trackerNode('h2','Seus heróis'),row);
-    }
+      heroesBox.replaceChildren(N('h2','Seus heróis'),rows);
+    } else heroesBox.replaceChildren(N('h2','Seus heróis'),N('p','Sem partidas suficientes.','me-muted'));
   } catch {}
 }
 function renderHomeFavs(box = document.querySelector('#home-me .me-favbox')) {
