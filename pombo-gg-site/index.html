@@ -3699,6 +3699,13 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
 .mc-ab-dmg i { grid-column:2 / span 2; height:4px; border-radius:99px; background:#ffffff0f; position:relative; overflow:hidden; }
 .mc-ab-dmg i::after { content:""; position:absolute; inset:0 auto 0 0; width:var(--w); background:#62f8b5; border-radius:inherit; }
 </style>
+<style>
+/* coluna do jogador na partida: rola por dentro quando passa da altura da tela */
+.mp-side { max-height:calc(100vh - 92px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:#ffffff24 transparent; }
+/* menu do topo cabe ao lado do PT em telas médias */
+@media (max-width:1360px) { .site-nav.pombo-header-nav { gap:30px !important; min-width:max-content; } .header-inner.pombo-header { grid-template-columns:auto 1fr auto !important; column-gap:24px; } }
+@media (max-width:1100px) { .site-nav.pombo-header-nav { gap:22px !important; } .site-nav.pombo-header-nav .nav-link { font-size:15px !important; } }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -10889,11 +10896,11 @@ async function renderHeroMe(hero) {
    (ability_stats: id da habilidade → valor no fim da partida). A média por herói sai da GraphQL
    da deadlock-api (uma amostra das partidas mais recentes no elo e período escolhidos). */
 const HERO_MECHANICS = {
-  3:{ability:775377419,unit:'de acúmulo',how:'Cada abate com o Assassinate dá dano de arma permanente.'},
-  15:{ability:2521902222,unit:'de acúmulo',how:'Acertar ou abater heróis com a Bomba Adesiva aumenta o dano dela para sempre.'},
-  17:{ability:3242902780,unit:'de poder espiritual',how:'Cada herói abatido com a Coruja Guiada dá poder espiritual permanente.'},
-  18:{ability:1917840730,unit:'de vida máx.',how:'Abater alguém durante o Combo dá vida máxima permanente.'},
-  63:{ability:3379486147,unit:'morcegos extras',how:'Cada Love Bite em heróis aumenta de vez o número de morcegos do Nox Nostra.'},
+  3:{ability:775377419,unit:'de acúmulo',how:'Cada abate com {name} dá dano de arma permanente.'},
+  15:{ability:2521902222,unit:'de acúmulo',how:'Acertar ou abater heróis com {name} aumenta o dano da habilidade para sempre.'},
+  17:{ability:3242902780,unit:'de poder espiritual',how:'Cada herói abatido com {name} dá poder espiritual permanente.'},
+  18:{ability:1917840730,unit:'de vida máx.',how:'Abater alguém durante {name} dá vida máxima permanente.'},
+  63:{ability:3379486147,unit:'morcegos extras',how:'Cada mordida em heróis aumenta de vez o número de morcegos de {name}.'},
   64:{ability:1033019133,unit:'de acúmulo',how:'Heróis isolados que morrem perto de você dão dano de arma permanente.'},
   86:{ability:3612874202,unit:'esboços',how:'Cada esboço coletado dá atributos permanentes, conforme o herói desenhado.'},
   87:{ability:267712790,unit:'de acúmulo',how:'As sanguessugas acumulam enquanto caçam; parte do acúmulo se perde ao morrer.'}
@@ -10995,7 +11002,7 @@ async function renderHeroMech(hero) {
       row.append(trackerNode('span',labels[i]),trackerNode('small',mechFmt(ranges[i][0]) + '–' + mechFmt(ranges[i][1])),bar,trackerNode('b',percentage.format(wr)));
       bars.append(row);
     });
-    const how = trackerNode('p',mech.how + ' Valor no fim de cada partida, de ' + numbers.format(rows.length) + ' partidas recentes no elo e período escolhidos.','me-muted');
+    const how = trackerNode('p',mech.how.replace('{name}',name) + ' Valor no fim de cada partida, de ' + numbers.format(rows.length) + ' partidas recentes no elo e período escolhidos.','me-muted');
     box.replaceChildren(title,how,grid,trackerNode('h3','Vitória por faixa de acúmulo','mech-sub'),bars,
       trackerNode('p','Partidas longas acumulam mais, então a faixa mostra tanto o desempenho quanto a duração do jogo.','mech-foot'));
   } catch {
@@ -11017,7 +11024,7 @@ async function matchMechFill(box,player,info) {
     const ab = assets.find(a => a.id === mech.ability);
     const line = trackerNode('p',undefined,'mc-mech-stack');
     line.append(trackerNode('small',ab?.name ?? 'Mecânica'),trackerNode('b',mechFmt(Number(raw ?? 0))),trackerNode('span',mech.unit));
-    line.title = mech.how;
+    line.title = mech.how.replace('{name}',ab?.name ?? 'a habilidade');
     box.append(line);
   }
   // dano por habilidade (damage_matrix: valores acumulados; o último é o total)
