@@ -3709,7 +3709,7 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
 <style>
 /* ---------- Home: mockups ---------- */
 #inicio .home-intro { position:relative; }
-.home-mocks { position:absolute; top:0; bottom:0; right:0; left:55%; z-index:0; pointer-events:none; perspective:1500px; display:grid; place-items:center; opacity:0; transform:translateY(14px); transition:opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+.home-mocks { position:absolute; top:0; bottom:0; right:0; left:55%; z-index:0; pointer-events:none; perspective:1500px; perspective-origin:75% 50%; display:grid; place-items:center; opacity:0; transform:translateY(14px); transition:opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
 .home-mocks.is-in { opacity:1; transform:none; }
 .home-mocks::before { content:""; position:absolute; inset:12% 8% 10% 14%; background:radial-gradient(closest-side,#62f8b524,transparent 70%); filter:blur(30px); }
 .hm-stage { position:relative; width:720px; height:560px; transform-style:preserve-3d; transform:rotateY(-14deg) rotateX(6deg); transform-origin:50% 50%; }
@@ -3751,10 +3751,10 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
 @media (max-width:900px) {
   .home-mocks { top:auto; bottom:0; height:50%; place-items:start center; }
   .hm-stage { transform-origin:50% 0; }
-  .hm-radar, .hm-sum { display:none; }
-  .hm-stage { width:470px; height:440px; justify-self:start; margin-left:calc(50% - 235px); }
-  .hm-list { left:0; top:0; }
 }
+.home-mocks.is-compact .hm-radar, .home-mocks.is-compact .hm-sum { display:none; }
+.home-mocks.is-compact .hm-stage { width:470px; height:440px; justify-self:start; margin-left:calc(50% - 235px); }
+.home-mocks.is-compact .hm-list { left:0; top:0; }
 </style>
 </head>
 <body>
@@ -11109,7 +11109,7 @@ async function matchMechFill(box,player,info) {
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
   const tick = () => {
     x += (tx - x) * .08; y += (ty - y) * .08;
-    stage.style.transform = 'rotateY(' + (innerWidth <= 900 ? 0 : -14 + x * 6).toFixed(2) + 'deg) rotateX(' + (6 - y * 5).toFixed(2) + 'deg)';
+    stage.style.transform = 'rotateY(' + (wrap.classList.contains('is-compact') ? x * 3 : -14 + x * 6).toFixed(2) + 'deg) rotateX(' + (6 - y * 5).toFixed(2) + 'deg)';
     raf = Math.abs(tx - x) + Math.abs(ty - y) > .001 ? requestAnimationFrame(tick) : 0;
   };
   window.addEventListener('pointermove',e => {
@@ -11127,7 +11127,9 @@ async function matchMechFill(box,player,info) {
     const left = mobile ? 0 : Math.max(...lines) - intro.left + 28;
     wrap.style.left = left + 'px';
     const w = intro.width - left - (mobile ? 0 : 24), h = mobile ? intro.height * .5 : intro.height - 40;
-    stage.style.scale = (mobile ? Math.min(1,(innerWidth - 40) / 560,h / 460) : Math.max(.4,Math.min(1.05,w / 900,h / 640))).toFixed(3);
+    const compact = mobile || w < 640;
+    wrap.classList.toggle('is-compact',compact);
+    stage.style.scale = (compact ? Math.min(1,(mobile ? innerWidth - 40 : w) / 560,h / 460) : Math.max(.4,Math.min(1.05,w / 960,h / 640))).toFixed(3);
   };
   addEventListener('resize',fit);
   window.addEventListener('hashchange',() => setTimeout(fit,50));
