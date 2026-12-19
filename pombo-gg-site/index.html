@@ -10405,7 +10405,8 @@ for (const filter of document.querySelectorAll('.map-filter[data-map-kind]')) {
     mapApplyFilters();
   });
 }
-showSection();
+// a primeira rota roda depois de todos os scripts: abrir direto um #heroi/... usava funções declaradas mais abaixo e quebrava o login
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',() => showSection(),{once:true}); else setTimeout(showSection);
 window.addEventListener('hashchange',showSection);
 /* Entrar com Steam (OpenID 2.0) */
 const steamAuth = (() => {
