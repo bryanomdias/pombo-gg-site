@@ -11065,7 +11065,7 @@ const POMBO_I18N = {"Carregando a média…":["Loading the average…","Cargando
   const named = [];
   const add = (pt,out) => {
     exact.set(norm(pt),out);
-    if (pt.length >= 6 || /\s/.test(pt) || (pt.length >= 4 && /[À-ú]/.test(pt))) frags.set(norm(pt),out);
+    if (pt.length >= 4 || /\s/.test(pt) || /[À-ú]/.test(pt)) frags.set(norm(pt),out);
   };
   for (const [pt,tr] of Object.entries(POMBO_I18N)) {
     const out = tr[col];
@@ -11102,7 +11102,7 @@ const POMBO_I18N = {"Carregando a média…":["Loading the average…","Cargando
       res += fixGap(k.slice(last,m.index)) + (frags.get(norm(m[0])) ?? m[0]);
       last = m.index + m[0].length;
     }
-    if (last === 0 && !keep.length) return key; // nada conhecido: não mexe (nomes, textos da API)
+    if (last === 0 && !keep.length) return /\d/.test(key) ? fixGap(key) : key; // sem trecho conhecido: só números com palavra solta ("+420 pontos"); nomes ficam como estão
     res += fixGap(k.slice(last));
     return res.replace(/\u0000(\d+)\u0000/g,(m,i) => keep[i]);
   }
