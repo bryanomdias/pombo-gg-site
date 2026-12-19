@@ -3756,6 +3756,63 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
 .home-mocks.is-compact .hm-stage { width:470px; height:440px; justify-self:start; margin-left:calc(50% - 235px); }
 .home-mocks.is-compact .hm-list { left:0; top:0; }
 </style>
+<style>
+/* Home: cenas dos mockups (Tracker / Heróis / Builds) */
+.hm-scene { position:absolute; inset:0; transform-style:preserve-3d; opacity:0; visibility:hidden; transition:opacity .6s ease, visibility 0s linear .6s; }
+.hm-scene.is-on { opacity:1; visibility:visible; transition:opacity .6s ease .15s, visibility 0s; }
+.hm-scene .hm-card { transition:translate .8s cubic-bezier(.2,.7,.2,1); translate:0 14px; }
+.hm-scene.is-on .hm-card { translate:0 0; }
+.hm-tabs { position:absolute; left:50%; bottom:clamp(14px,6vh,56px); translate:-50% 0; display:flex; gap:6px; padding:5px; border-radius:999px; background:#ffffff0a; border:1px solid #ffffff12; pointer-events:auto; z-index:2; }
+.hm-tabs button { padding:7px 14px; border:0; border-radius:999px; background:none; color:#a0b3aa; font:600 13px var(--font-ui); cursor:pointer; }
+.hm-tabs button:hover { color:#fff; }
+.hm-tabs button[aria-pressed="true"] { background:#62f8b5; color:#06140e; }
+.hm-tabs button:focus-visible { outline:2px solid #62f8b5; outline-offset:2px; }
+/* heróis */
+.hm-tier { left:0; top:40px; width:450px; transform:translateZ(60px); }
+.hm-tier-row { display:grid; grid-template-columns:64px 1fr; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #ffffff10; }
+.hm-tier-l { font:400 40px/1 "Notable",var(--font-head); text-align:center; color:#7ff6c7; }
+.hm-tier-l[data-tier="S+"] { color:#ffc233; } .hm-tier-l[data-tier="A"] { color:#29b6ff; }
+.hm-tier-faces { display:flex; gap:10px; }
+.hm-tier-hero { display:grid; justify-items:center; gap:4px; }
+.hm-tier-hero small { color:#a0b3aa; font:600 11px var(--font-ui); }
+.hm-tier .hm-face { width:52px; height:52px; border-radius:12px; }
+.hm-hero { left:470px; top:0; width:250px; transform:translateZ(110px); }
+.hm-hero-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.hm-face-xl { width:62px !important; height:62px !important; border-radius:14px !important; }
+.hm-hero-head b { display:block; font:800 22px/1.1 var(--font-head); } .hm-hero-head small { color:#ffc233; font:700 12px var(--font-ui); }
+.hm-mu { left:480px; top:300px; width:240px; transform:translateZ(90px); }
+.hm-mu-row { display:grid; grid-template-columns:32px 1fr auto; align-items:center; gap:10px; padding:7px 0; border-top:1px solid #ffffff10; font-size:13.5px; }
+.hm-mu-row b { color:#39ffb0; font:700 14px var(--font-ui); }
+.hm-face-sm { width:32px !important; height:32px !important; }
+/* builds */
+.hm-build { left:0; top:30px; width:480px; transform:translateZ(60px); }
+.hm-build-head { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+.hm-build-head b { display:block; font:800 19px/1.1 var(--font-head); } .hm-build-head small { color:#a0b3aa; font-size:12px; }
+.hm-phase { padding:10px 0 4px; border-top:1px solid #ffffff10; margin-top:6px; }
+.hm-phase > small { display:block; margin-bottom:7px; color:#a0b3aa; font:600 12px var(--font-ui); }
+.hm-items { display:flex; gap:8px; }
+.hm-item { position:relative; width:62px; height:62px; border-radius:9px; background:#1b2222; border:1px solid #ffffff14; overflow:hidden; display:grid; place-items:center; }
+.hm-item[data-slot="weapon"] { background:linear-gradient(180deg,#8a5a2a,#4a2d14); border-color:#d79a4f55; }
+.hm-item[data-slot="vitality"] { background:linear-gradient(180deg,#4f7a3a,#26401c); border-color:#8bd36455; }
+.hm-item[data-slot="spirit"] { background:linear-gradient(180deg,#6b4a8e,#36224d); border-color:#b88cf055; }
+.hm-item img { width:62%; height:62%; object-fit:contain; filter:drop-shadow(0 2px 3px #0008); }
+.hm-item-p, .hm-item-w { position:absolute; font:800 10px/1 var(--font-ui); text-shadow:0 1px 2px #000; }
+.hm-item-p { top:3px; left:4px; color:#fff; } .hm-item-w { left:0; right:0; bottom:0; padding:2px 0; text-align:center; background:#000a; color:#7ff6c7; }
+.hm-imp { left:500px; top:10px; width:230px; transform:translateZ(110px); }
+.hm-imp-row { display:grid; grid-template-columns:32px 1fr 52px; align-items:center; gap:10px; padding:6px 0; }
+.hm-item-sm { width:32px; height:32px; border-radius:7px; }
+.hm-imp-row i { position:relative; height:6px; border-radius:99px; background:#ffffff10; overflow:hidden; }
+.hm-imp-row i::after { content:""; position:absolute; inset:0 auto 0 0; width:var(--w); background:#39ffb0; border-radius:inherit; }
+.hm-imp-row i.neg::after { background:#ff3d6e; }
+.hm-imp-row b { text-align:right; font:700 13px var(--font-ui); }
+.hm-ord { left:490px; top:300px; width:240px; transform:translateZ(90px); }
+.hm-seq { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
+.hm-seq-c { display:grid; place-items:center; height:28px; border-radius:6px; font:800 13px var(--font-ui); background:#ffffff0d; color:#dfe6e2; }
+.hm-seq-c[data-k="1"] { background:#62f8b52e; color:#7ff6c7; } .hm-seq-c[data-k="4"] { background:#ffc2332b; color:#ffc233; }
+.home-mocks.is-compact .hm-scene > .hm-card:not(.hm-main) { display:none; }
+.home-mocks.is-compact .hm-main { left:0 !important; top:0 !important; width:470px; }
+@media (max-width:900px) { .hm-tabs { bottom:10px; } }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -11104,7 +11161,73 @@ async function matchMechFill(box,player,info) {
     svg.append(t,n);
   });
   radar.append(svg);
-  stage.append(radar,sum,list);
+  list.classList.add('hm-main');
+  const scTracker = el('div','hm-scene is-on'); scTracker.dataset.scene = 'tracker';
+  scTracker.append(radar,sum,list);
+  // ---- cena: heróis ----
+  const scHeroes = el('div','hm-scene'); scHeroes.dataset.scene = 'heroes';
+  const tier = el('div','hm-card hm-tier hm-main');
+  tier.append(el('h3',null,'Ranking de heróis'));
+  for (const [letter,heroes] of [['S+',[[3,56.1],[13,55.4],[15,55.2],[66,55.0]]],['S',[[1,54.6],[17,54.3],[4,54.1],[7,54.0],[63,53.8]]],['A',[[6,53.1],[11,52.9],[20,52.6],[14,52.4],[60,52.2]]]]) {
+    const row = el('div','hm-tier-row');
+    const L = el('b','hm-tier-l',letter); L.dataset.tier = letter;
+    const faces = el('div','hm-tier-faces');
+    for (const [id,wr] of heroes) { const f = el('div','hm-tier-hero'); let face; try { face = trackerHeroIcon(id,'hm-face'); } catch { face = el('span','hm-face'); } f.append(face,el('small',null,nf(wr,1) + '%')); faces.append(f); }
+    row.append(L,faces); tier.append(row);
+  }
+  const heroCard = el('div','hm-card hm-hero');
+  let big; try { big = trackerHeroIcon(3,'hm-face hm-face-xl'); } catch { big = el('span','hm-face hm-face-xl'); }
+  const hn = el('div','hm-hero-head'); const hnt = el('div'); hnt.append(el('b',null,'Vindicta'),el('small',null,'Tier S+ · #1'));
+  hn.append(big,hnt);
+  const hg = el('div','hm-sum-grid');
+  for (const [k,v] of [['Win rate',nf(56.1,1) + '%'],['Pick rate',nf(7.2,1) + '%'],['Ban rate',nf(3.1,1) + '%'],['KDA',nf(2.81,2)]]) { const c = el('div'); c.append(el('small',null,k),el('b',null,v)); hg.append(c); }
+  heroCard.append(hn,hg);
+  const mu = el('div','hm-card hm-mu');
+  mu.append(el('h3',null,'Bons matchups'));
+  for (const [id,d] of [[52,4.2],[18,3.6],[25,2.9]]) { const r = el('div','hm-mu-row'); let f; try { f = trackerHeroIcon(id,'hm-face hm-face-sm'); } catch { f = el('span','hm-face hm-face-sm'); } const nm = el('span','hm-mu-name'); try { nm.textContent = trackerHero(id).name; } catch {} r.append(f,nm,el('b',null,'+' + nf(d,1) + '%')); mu.append(r); }
+  scHeroes.append(mu,heroCard,tier);
+  // ---- cena: builds ----
+  const scBuilds = el('div','hm-scene'); scBuilds.dataset.scene = 'builds';
+  const build = el('div','hm-card hm-build hm-main');
+  const bh = el('div','hm-build-head'); let bf; try { bf = trackerHeroIcon(3,'hm-face hm-face-sm'); } catch { bf = el('span','hm-face hm-face-sm'); }
+  const bht = el('div'); bht.append(el('b',null,'Build dos pros'),el('small',null,'Vindicta · Eternus'));
+  bh.append(bf,bht); build.append(bh);
+  const phases = [['Early game',6,1],['Mid game',5,2],['Late game',4,3]];
+  const phaseRows = phases.map(([name,n,tierN]) => { const p = el('div','hm-phase'); p.append(el('small',null,name)); const g = el('div','hm-items'); for (let i = 0; i < n; i++) g.append(el('span','hm-item')); p.append(g); build.append(p); return [g,tierN]; });
+  const imp = el('div','hm-card hm-imp');
+  imp.append(el('h3',null,'Impacto dos itens'));
+  const impRows = [4.1,3.2,2.6,-1.8].map(v => { const r = el('div','hm-imp-row'); const ic = el('span','hm-item hm-item-sm'); const bar = el('i'); bar.style.setProperty('--w',Math.abs(v) * 20 + '%'); if (v < 0) bar.classList.add('neg'); r.append(ic,bar,el('b',null,(v > 0 ? '+' : '−') + nf(Math.abs(v),1) + '%')); imp.append(r); return ic; });
+  const ord = el('div','hm-card hm-ord');
+  ord.append(el('h3',null,'Ordem de habilidades'));
+  const seq = el('div','hm-seq');
+  [1,2,1,4,1,3,1,2,2,4,3,3].forEach((k,i) => { const c = el('span','hm-seq-c',String(k)); c.dataset.k = k; seq.append(c); });
+  ord.append(seq);
+  scBuilds.append(ord,imp,build);
+  stage.append(scTracker,scHeroes,scBuilds);
+  // itens de verdade do catálogo (ícones e cores por categoria)
+  cachedHeroJson(api + '/assets/items/by-type/upgrade?language=' + POMBO_API_LANG).then(list => {
+    const items = (Array.isArray(list) ? list : []).filter(it => it.shopable !== false && !it.disabled && it.item_tier && itemArtwork(it).length).sort((a,b) => a.id - b.id);
+    const byTier = t => items.filter(it => it.item_tier === t);
+    const fill = (cell,it,i) => { if (!it) return; cell.dataset.slot = it.item_slot_type ?? ''; appendArtwork(cell,itemArtwork(it)); const pct = el('small','hm-item-p',String(90 - i * 9) + '%'); const w = el('small','hm-item-w',nf(48 + (i * 7) % 9,0) + '%'); cell.append(pct,w); };
+    for (const [g,t] of phaseRows) { const pool = byTier(t); const step = Math.max(1,Math.floor(pool.length / 7)); [...g.children].forEach((cell,i) => fill(cell,pool[(i * step + 3) % pool.length],i)); }
+    const pool4 = byTier(3).concat(byTier(4));
+    impRows.forEach((ic,i) => { const it = pool4[(i * 5 + 2) % pool4.length]; if (it) { ic.dataset.slot = it.item_slot_type ?? ''; appendArtwork(ic,itemArtwork(it)); } });
+  }).catch(() => {});
+  // troca de cena: Tracker → Heróis → Builds, a cada 6 s (ou clicando nas abas)
+  const scenes = [scTracker,scHeroes,scBuilds];
+  const tabs = el('div','hm-tabs');
+  const labels = ['Tracker','Heróis','Builds'];
+  let cur = 0, timer = 0;
+  const show = i => {
+    cur = (i + scenes.length) % scenes.length;
+    scenes.forEach((sc,j) => sc.classList.toggle('is-on',j === cur));
+    [...tabs.children].forEach((b,j) => b.setAttribute('aria-pressed',String(j === cur)));
+  };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden && !$('inicio').hidden) show(cur + 1); },6000); };
+  labels.forEach((t,i) => { const b = el('button',null,t); b.type = 'button'; b.addEventListener('click',() => { show(i); auto(); }); tabs.append(b); });
+  wrap.append(tabs);
+  wrap.removeAttribute('aria-hidden'); stage.setAttribute('aria-hidden','true');
+  show(0); auto();
   // parallax: a pilha gira um pouco seguindo o mouse, cada cartão numa profundidade
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
   const tick = () => {
