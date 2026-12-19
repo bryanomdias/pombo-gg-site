@@ -11059,38 +11059,58 @@ const POMBO_I18N = {"Carregando a média…":["Loading the average…","Cargando
   if (POMBO_LANG === 'pt') return;
   const col = POMBO_LANG === 'en' ? 0 : 1;
   const norm = s => s.replace(/\s+/g,' ').trim();
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const exact = new Map();
-  const frags = [];
+  const frags = new Map();
   const named = [];
+  const add = (pt,out) => {
+    exact.set(norm(pt),out);
+    if (pt.length >= 6 || /\s/.test(pt) || (pt.length >= 4 && /[À-ú]/.test(pt))) frags.set(norm(pt),out);
+  };
   for (const [pt,tr] of Object.entries(POMBO_I18N)) {
     const out = tr[col];
     if (pt.includes('{name}')) {
-      const rx = new RegExp('^' + pt.split('{name}').map(p => p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.+?)') + '$','u');
-      named.push([rx,out]);
+      named.push([new RegExp(pt.split('{name}').map(reEsc).join('(.+?)'),'u'),out]);
       continue;
     }
-    exact.set(norm(pt),out);
-    if (pt.length >= 6 || /\s/.test(pt) || (pt.length >= 4 && /[À-ú]/.test(pt))) frags.push(pt);
+    add(pt,out);
+    // mesma palavra em minúscula no meio da frase ("Abates" → "abates")
+    if (/^[A-ZÀ-Ú][a-zà-ú]+$/.test(pt) && !POMBO_I18N[pt.toLowerCase()]) add(pt.toLowerCase(),out.charAt(0).toLowerCase() + out.slice(1));
   }
-  frags.sort((a,b) => b.length - a.length);
-  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
-  const fragRx = new RegExp('(?<![\\p{L}\\p{N}])(?:' + frags.map(esc).join('|') + ')(?![\\p{L}])','gu');
-  const fragMap = new Map(frags.map(f => [norm(f),POMBO_I18N[f][col]]));
+  const fragKeys = [...frags.keys()].sort((a,b) => b.length - a.length);
+  const isL = c => /\p{L}/u.test(c);
+  const fragRx = new RegExp(fragKeys.map(k => (isL(k[0]) ? '(?<![\\p{L}])' : '') + reEsc(k).replace(/ /g,'\\s+') + (isL(k.at(-1)) ? '(?![\\p{L}])' : '')).join('|'),'gu');
+  // trechos que sobram entre os pedaços traduzidos: números e preposições soltas
+  const W = (pt,en,es) => [new RegExp('(?<![\\p{L}])' + pt + '(?![\\p{L}])','gu'),col === 0 ? en : es];
+  const gapRules = [
+    [/(\d[\d.,]*) de (\d[\d.,]*)/g,col === 0 ? '$1 of $2' : '$1 de $2'],
+    [/(\d+) a (\d+) min/g,col === 0 ? '$1 to $2 min' : '$1 a $2 min'],
+    W('em','in','en'),W('com','with','con'),W('das','of','de las'),W('dos','of','de los'),
+    W('da','of','de la'),W('do','of','del'),W('de','of','de'),W('e','and','y'),W('ou','or','o'),W('não','not','no'),W('sem','without','sin')
+  ];
+  const fixGap = g => { for (const [rx,r] of gapRules) g = g.replace(rx,r); return g; };
   const memo = new Map();
+  function translateKey(key) {
+    if (exact.has(key)) return exact.get(key);
+    const keep = [];
+    let k = key;
+    for (const [rx,out] of named) k = k.replace(rx,(m,name) => { keep.push(out.replace('{name}',name)); return '\u0000' + (keep.length - 1) + '\u0000'; });
+    let res = '', last = 0;
+    for (const m of k.matchAll(fragRx)) {
+      res += fixGap(k.slice(last,m.index)) + (frags.get(norm(m[0])) ?? m[0]);
+      last = m.index + m[0].length;
+    }
+    if (last === 0 && !keep.length) return key; // nada conhecido: não mexe (nomes, textos da API)
+    res += fixGap(k.slice(last));
+    return res.replace(/\u0000(\d+)\u0000/g,(m,i) => keep[i]);
+  }
   function translate(text) {
     const key = norm(text);
     if (!key || !/[A-Za-zÀ-ú]/.test(key)) return text;
     if (memo.has(text)) return memo.get(text);
-    let out;
-    if (exact.has(key)) out = exact.get(key);
-    else {
-      const hit = named.find(([rx]) => rx.test(key));
-      if (hit) out = hit[1].replace('{name}',key.match(hit[0])[1]);
-      else out = key.replace(fragRx,m => fragMap.get(norm(m)) ?? m).replace(/#(\d+) de (\d+)/g,POMBO_LANG === 'en' ? '#$1 of $2' : '#$1 de $2');
-    }
-    if (out === key) { memo.set(text,text); return text; }
-    const lead = text.match(/^\s*/)[0], trail = text.match(/\s*$/)[0];
-    const res = lead + out + trail;
+    const out = translateKey(key);
+    let res = text;
+    if (out !== key) res = text.match(/^\s*/)[0] + out + text.match(/\s*$/)[0];
     if (memo.size < 20000) memo.set(text,res);
     return res;
   }
