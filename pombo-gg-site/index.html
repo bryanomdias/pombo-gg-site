@@ -3669,6 +3669,36 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
   .cp-card { padding:22px 20px; }
 }
 </style>
+<style>
+/* Mecânica do herói */
+.hero-mech h2 { margin:0 0 4px !important; }
+.hero-mech .mech-sub { margin:22px 0 10px; font:700 15px var(--font-ui); color:#f4f5f4; }
+.mech-bands { display:grid; gap:8px; max-width:640px; }
+.mech-band { display:grid; grid-template-columns:150px 86px 1fr 56px; align-items:center; gap:12px; font-size:13.5px; }
+.mech-band span { color:#dfe6e2; }
+.mech-band small { color:#8a9a93; font-variant-numeric:tabular-nums; }
+.mech-band i { position:relative; height:8px; border-radius:99px; background:#ffffff0f; overflow:hidden; }
+.mech-band i::after { content:""; position:absolute; inset:0 auto 0 0; width:var(--w); border-radius:inherit; background:#a0b3aa; }
+.mech-band i[data-tone="up"]::after { background:#62f8b5; } .mech-band i[data-tone="down"]::after { background:#ef7f78; }
+.mech-band b { text-align:right; font-variant-numeric:tabular-nums; color:#f4f5f4; }
+.mech-foot { margin:12px 0 0; color:#7d8c86; font-size:12.5px; }
+@media (max-width:620px) { .mech-band { grid-template-columns:1fr 70px 48px; } .mech-band small { display:none; } }
+/* Partida: mecânica + dano por habilidade */
+.match-card .mc-mech:empty { display:none; }
+.match-card .mc-mech { width:100%; margin-top:12px; text-align:left; }
+.mc-mech-stack { display:flex; align-items:baseline; gap:8px; margin:0 0 10px; padding:10px 12px; border-radius:10px; background:#62f8b512; }
+.mc-mech-stack small { color:#a0b3aa; font-size:12.5px; flex:1; }
+.mc-mech-stack b { font:800 20px/1 var(--font-head); color:#62f8b5; }
+.mc-mech-stack span { color:#a0b3aa; font-size:12px; }
+.mc-ab-title { margin:4px 0 8px; font:600 12.5px var(--font-ui); color:#a0b3aa; }
+.mc-ab-dmg { list-style:none; margin:0; padding:0; display:grid; gap:7px; }
+.mc-ab-dmg li { display:grid; grid-template-columns:22px 1fr auto; grid-template-rows:auto 4px; column-gap:8px; row-gap:4px; align-items:center; font-size:13px; }
+.mc-ab-dmg img { grid-row:1 / span 2; width:22px; height:22px; filter:brightness(0) invert(.88); }
+.mc-ab-dmg span { color:#dfe6e2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mc-ab-dmg b { font-variant-numeric:tabular-nums; color:#f4f5f4; }
+.mc-ab-dmg i { grid-column:2 / span 2; height:4px; border-radius:99px; background:#ffffff0f; position:relative; overflow:hidden; }
+.mc-ab-dmg i::after { content:""; position:absolute; inset:0 auto 0 0; width:var(--w); background:#62f8b5; border-radius:inherit; }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -3976,6 +4006,7 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
   <button type="button" role="tab" data-hero-tab="matchups" aria-selected="false">Matchups</button>
 </nav>
 <section class="hero-card hero-me" id="hero-me" data-hero-panel="overview" aria-live="polite" hidden></section>
+<section class="hero-card hero-mech" id="hero-mech" data-hero-panel="overview" aria-live="polite" hidden></section>
 <section class="hero-card howto" data-hero-panel="overview" aria-labelledby="howto-title">
   <div class="pro-head"><div class="pro-title-wrap"><h2 id="howto-title">Estilo do herói</h2><p id="howto-note"></p></div></div>
   <div id="howto-roles" class="howto-roles"></div>
@@ -5659,7 +5690,7 @@ function openHero(hero) {
   const catalog = cachedHeroJson(api + '/assets/items/by-type/upgrade?language=brazilian').catch(() => cachedHeroJson(api + '/assets/items/by-type/upgrade')).then(items => new Map(items.map(item => [item.id,item])),() => new Map());
   // cada aba só busca os dados quando é aberta: antes tudo carregava junto e uma consulta travava a outra
   heroTabLoad = {request,done:new Set(),loaders:{
-    overview:() => { setupHowTo(hero,request,catalog); renderHeroMe(hero); },
+    overview:() => { setupHowTo(hero,request,catalog); renderHeroMe(hero); renderHeroMech(hero); },
     builds:() => { setupProBuild(hero,request,catalog); loadBuilds(); },
     items:() => { setupItemWpa(hero,request,catalog); setupItemBrowser(hero,request,catalog); },
     matchups:() => setupLaneAnalysis(id,request,pairHero)}};
@@ -9324,6 +9355,7 @@ function matchOverview(info,players,from,id,winner,heroTypes) {
   const who = trackerNode('div',undefined,'mc-player');
   const kda = trackerNode('p',undefined,'mc-kda');
   const itemsBox = trackerNode('div',undefined,'mc-items');
+  const mechBox = trackerNode('div',undefined,'mc-mech');
   const fillCard = player => {
     const team = trackerTeam(player.team);
     teamMark.replaceChildren(teamWordmark(team));
@@ -9365,6 +9397,7 @@ function matchOverview(info,players,from,id,winner,heroTypes) {
     } else who.append(trackerNode('strong','Jogador anônimo'));
     kda.textContent = [player.kills,player.deaths,player.assists].map(v => v ?? '—').join(' / ');
     itemsBox.replaceChildren(trackerItemIcons(trackerFinalItems(player.items,trackerCatalog),'tp-items mc-item-icons'));
+    matchMechFill(mechBox,player,info);
   };
   const share = trackerNode('button',undefined,'match-overview-share');
   share.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>';
@@ -9386,7 +9419,7 @@ function matchOverview(info,players,from,id,winner,heroTypes) {
   });
   const top = trackerNode('div',undefined,'mc-top');
   top.append(teamMark,title,facts);
-  header.append(share,top,portrait,heroName,who,kda,itemsBox,trackerAvgRankBlock(players,p => trackerTeam(p.team),team => team ? 'Archmother' : 'Hidden King'));
+  header.append(share,top,portrait,heroName,who,kda,itemsBox,mechBox,trackerAvgRankBlock(players,p => trackerTeam(p.team),team => team ? 'Archmother' : 'Hidden King'));
   root.playerCard = header;
   if (!players.length) {
     root.append(trackerNode('p','Sem dados individuais para esta partida.','tracker-muted'));
@@ -10848,6 +10881,168 @@ async function renderHeroMe(hero) {
   const art = document.getElementById('cp-pigeon');
   if (logo && art) art.src = logo.src;
 })();
+</script>
+<script>
+/* ---------- Mecânicas únicas dos heróis ----------
+   A Valve grava, por jogador e partida, o acúmulo das habilidades que crescem durante o jogo
+   (ability_stats: id da habilidade → valor no fim da partida). A média por herói sai da GraphQL
+   da deadlock-api (uma amostra das partidas mais recentes no elo e período escolhidos). */
+const HERO_MECHANICS = {
+  3:{ability:775377419,unit:'de acúmulo',how:'Cada abate com o Assassinate dá dano de arma permanente.'},
+  15:{ability:2521902222,unit:'de acúmulo',how:'Acertar ou abater heróis com a Bomba Adesiva aumenta o dano dela para sempre.'},
+  17:{ability:3242902780,unit:'de poder espiritual',how:'Cada herói abatido com a Coruja Guiada dá poder espiritual permanente.'},
+  18:{ability:1917840730,unit:'de vida máx.',how:'Abater alguém durante o Combo dá vida máxima permanente.'},
+  63:{ability:3379486147,unit:'morcegos extras',how:'Cada Love Bite em heróis aumenta de vez o número de morcegos do Nox Nostra.'},
+  64:{ability:1033019133,unit:'de acúmulo',how:'Heróis isolados que morrem perto de você dão dano de arma permanente.'},
+  86:{ability:3612874202,unit:'esboços',how:'Cada esboço coletado dá atributos permanentes, conforme o herói desenhado.'},
+  87:{ability:267712790,unit:'de acúmulo',how:'As sanguessugas acumulam enquanto caçam; parte do acúmulo se perde ao morrer.'}
+};
+let heroMechRequest = 0;
+const heroMechCache = new Map();
+function heroAbilityAssets() {
+  return cachedHeroJson(api + '/assets/items/by-type/ability?language=brazilian').catch(() => cachedHeroJson(api + '/assets/items/by-type/ability'))
+    .then(list => Array.isArray(list) ? list : []).catch(() => []);
+}
+async function heroAbilityName(id) {
+  const list = await heroAbilityAssets();
+  return list.find(a => a.id === id)?.name ?? 'Habilidade';
+}
+async function pomboGraphql(query) {
+  const res = await fetch(api + '/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query})});
+  if (!res.ok) throw new Error('graphql ' + res.status);
+  const json = await res.json();
+  if (json.errors?.length) throw new Error(json.errors[0].message);
+  return json.data;
+}
+function mechWhere(heroId,extra = '') {
+  const q = displayedQuery.searchParams;
+  const parts = ['hero_id: {eq: ' + Number(heroId) + '}'];
+  const modes = (q.get('match_mode') || 'ranked').split(',').map(m => m.trim()).filter(Boolean).map(m => '"' + m.charAt(0).toUpperCase() + m.slice(1) + '"');
+  parts.push('match_mode: {in: [' + modes.join(', ') + ']}');
+  const badge = [];
+  if (q.get('min_average_badge')) badge.push('gte: ' + Number(q.get('min_average_badge')));
+  if (q.get('max_average_badge')) badge.push('lte: ' + Number(q.get('max_average_badge')));
+  if (badge.length) parts.push('average_badge: {' + badge.join(', ') + '}');
+  const time = [];
+  if (q.get('min_unix_timestamp')) time.push('gte: ' + Number(q.get('min_unix_timestamp')));
+  if (q.get('max_unix_timestamp')) time.push('lte: ' + Number(q.get('max_unix_timestamp')));
+  if (time.length) parts.push('start_time: {' + time.join(', ') + '}');
+  return '{' + parts.join(', ') + extra + '}';
+}
+const mechValue = (row,ability) => Number(row?.ability_stats?.[String(ability)] ?? 0);
+function mechQuantile(sorted,p) { if (!sorted.length) return 0; const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); }
+const mechFmt = v => (Math.round(v * 10) / 10).toLocaleString('pt-BR',{maximumFractionDigits:1});
+
+async function renderHeroMech(hero) {
+  const box = $('hero-mech');
+  if (!box) return;
+  const mech = HERO_MECHANICS[hero.id];
+  if (!mech) { box.hidden = true; box.replaceChildren(); return; }
+  const mine = ++heroMechRequest;
+  box.hidden = false;
+  const name = await heroAbilityName(mech.ability);
+  if (mine !== heroMechRequest) return;
+  const title = trackerNode('h2','Mecânica do herói: ' + name);
+  box.replaceChildren(title,trackerNode('p','Carregando o acúmulo de ' + name + '…','me-muted'));
+  try {
+    const where = mechWhere(hero.id);
+    const key = where;
+    if (!heroMechCache.has(key)) heroMechCache.set(key,pomboGraphql('{ match_players(where: ' + where + ', order_by: START_TIME, limit: 2000) { ability_stats won duration_s } }')
+      .then(d => d.match_players || []).catch(e => { heroMechCache.delete(key); throw e; }));
+    const user = pomboUser();
+    const [rows,meRows] = await Promise.all([heroMechCache.get(key),
+      user?.account ? pomboGraphql('{ match_players(where: {hero_id: {eq: ' + Number(hero.id) + '}, account_id: {eq: ' + Number(user.account) + '}}, order_by: START_TIME, limit: 30) { ability_stats won duration_s } }').then(d => d.match_players || []).catch(() => []) : Promise.resolve([])]);
+    if (mine !== heroMechRequest) return;
+    if (rows.length < 50) { box.replaceChildren(title,trackerNode('p','Poucas partidas neste recorte para medir o acúmulo de ' + name + '. Tente um período maior ou outro elo.','me-muted')); return; }
+    const vals = rows.map(r => mechValue(r,mech.ability)).sort((a,b) => a - b);
+    const avg = vals.reduce((a,b) => a + b,0) / vals.length;
+    const per10 = rows.reduce((a,r) => a + (r.duration_s ? mechValue(r,mech.ability) / (r.duration_s / 600) : 0),0) / rows.length;
+    const cells = [
+      ['Média no fim da partida',mechFmt(avg),mech.unit],
+      ['Mediana',mechFmt(mechQuantile(vals,.5)),'metade fica abaixo disso'],
+      ['Top 10%',mechFmt(mechQuantile(vals,.9)),'ou mais'],
+      ['A cada 10 min',mechFmt(per10),'ritmo médio de acúmulo']];
+    let meLine = null;
+    if (meRows.length) {
+      const myVals = meRows.map(r => mechValue(r,mech.ability));
+      const myAvg = myVals.reduce((a,b) => a + b,0) / myVals.length;
+      const below = vals.filter(v => v < myAvg).length / vals.length;
+      cells.unshift(['Você (últimas ' + meRows.length + ')',mechFmt(myAvg),'à frente de ' + Math.round(below * 100) + '% das partidas',myAvg > avg * 1.03 ? 'up' : myAvg < avg * .97 ? 'down' : 'even']);
+      meLine = true;
+    }
+    const grid = trackerNode('div',undefined,'hm-grid');
+    for (const [label,value,note,tone] of cells) {
+      const cell = trackerNode('div',undefined,'hm-cell');
+      if (tone) cell.dataset.tone = tone;
+      cell.append(trackerNode('small',label),trackerNode('b',value),trackerNode('span',note));
+      grid.append(cell);
+    }
+    // vitória por faixa de acúmulo (quartis)
+    const cuts = [mechQuantile(vals,.25),mechQuantile(vals,.5),mechQuantile(vals,.75)];
+    const bands = [[],[],[],[]];
+    for (const r of rows) { const v = mechValue(r,mech.ability); bands[v <= cuts[0] ? 0 : v <= cuts[1] ? 1 : v <= cuts[2] ? 2 : 3].push(r); }
+    const bars = trackerNode('div',undefined,'mech-bands');
+    const labels = ['Menor acúmulo','Abaixo da mediana','Acima da mediana','Maior acúmulo'];
+    const ranges = [[vals[0],cuts[0]],[cuts[0],cuts[1]],[cuts[1],cuts[2]],[cuts[2],vals.at(-1)]];
+    bands.forEach((band,i) => {
+      if (!band.length) return;
+      const wr = band.filter(r => r.won).length / band.length;
+      const row = trackerNode('div',undefined,'mech-band');
+      const bar = trackerNode('i');
+      bar.style.setProperty('--w',(wr * 100).toFixed(1) + '%');
+      bar.dataset.tone = wr >= .52 ? 'up' : wr <= .48 ? 'down' : 'even';
+      row.append(trackerNode('span',labels[i]),trackerNode('small',mechFmt(ranges[i][0]) + '–' + mechFmt(ranges[i][1])),bar,trackerNode('b',percentage.format(wr)));
+      bars.append(row);
+    });
+    const how = trackerNode('p',mech.how + ' Valor no fim de cada partida, de ' + numbers.format(rows.length) + ' partidas recentes no elo e período escolhidos.','me-muted');
+    box.replaceChildren(title,how,grid,trackerNode('h3','Vitória por faixa de acúmulo','mech-sub'),bars,
+      trackerNode('p','Partidas longas acumulam mais, então a faixa mostra tanto o desempenho quanto a duração do jogo.','mech-foot'));
+  } catch {
+    if (mine === heroMechRequest) box.replaceChildren(title,trackerNode('p','O acúmulo de ' + name + ' não carregou agora. Reabra o herói para tentar de novo.','me-muted'));
+  }
+}
+document.addEventListener('pombo-auth',() => { if (heroMeCurrent && !$('hero-page').hidden) renderHeroMech(heroMeCurrent); });
+
+/* Partida: acúmulo da mecânica e dano por habilidade do jogador em foco */
+async function matchMechFill(box,player,info) {
+  box.replaceChildren();
+  const token = (box.token = (box.token || 0) + 1);
+  const assets = await heroAbilityAssets();
+  if (box.token !== token) return;
+  const byClass = new Map(assets.map(a => [a.class_name,a]));
+  const mech = HERO_MECHANICS[player.hero_id];
+  if (mech) {
+    const raw = Array.isArray(player.ability_stats) ? player.ability_stats.find(a => a.ability_id === mech.ability)?.ability_value : player.ability_stats?.[mech.ability];
+    const ab = assets.find(a => a.id === mech.ability);
+    const line = trackerNode('p',undefined,'mc-mech-stack');
+    line.append(trackerNode('small',ab?.name ?? 'Mecânica'),trackerNode('b',mechFmt(Number(raw ?? 0))),trackerNode('span',mech.unit));
+    line.title = mech.how;
+    box.append(line);
+  }
+  // dano por habilidade (damage_matrix: valores acumulados; o último é o total)
+  const dm = info?.damage_matrix;
+  const names = dm?.source_details?.source_name;
+  const dealer = dm?.damage_dealers?.find(d => d.dealer_player_slot === player.player_slot);
+  if (!dealer || !names) return;
+  const totals = new Map();
+  for (const src of dealer.damage_sources || []) {
+    const ab = byClass.get(names[src.source_details_index]);
+    if (!ab || ab.hero !== player.hero_id) continue;
+    const dmg = (src.damage_to_players || []).reduce((a,t) => a + (t.damage?.at(-1) ?? 0),0);
+    if (dmg > 0) totals.set(ab,(totals.get(ab) || 0) + dmg);
+  }
+  if (!totals.size) return;
+  const list = trackerNode('ul',undefined,'mc-ab-dmg');
+  const max = Math.max(...totals.values());
+  for (const [ab,dmg] of [...totals].sort((a,b) => b[1] - a[1])) {
+    const li = trackerNode('li');
+    if (ab.image) { const img = trackerNode('img'); img.src = ab.image; img.alt = ''; img.loading = 'lazy'; li.append(img); }
+    const bar = trackerNode('i'); bar.style.setProperty('--w',(dmg / max * 100).toFixed(1) + '%');
+    li.append(trackerNode('span',ab.name),trackerNode('b',compactNumber.format(dmg)),bar);
+    list.append(li);
+  }
+  box.append(trackerNode('h3','Dano das habilidades em heróis','mc-ab-title'),list);
+}
 </script>
 </body>
 </html>
