@@ -3827,10 +3827,12 @@ button.fav-btn[aria-pressed="true"] svg { fill:currentColor; }
 .hm-imp-row i::after { content:""; position:absolute; inset:0 auto 0 0; width:var(--w); background:#39ffb0; border-radius:inherit; }
 .hm-imp-row i.neg::after { background:#ff3d6e; }
 .hm-imp-row b { text-align:right; font:700 13px var(--font-ui); }
-.hm-ord { left:490px; top:300px; width:240px; transform:translateZ(90px); }
-.hm-seq { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
-.hm-seq-c { display:grid; place-items:center; height:28px; border-radius:6px; font:800 13px var(--font-ui); background:#ffffff0d; color:#dfe6e2; }
-.hm-seq-c[data-k="1"] { background:#62f8b52e; color:#7ff6c7; } .hm-seq-c[data-k="4"] { background:#ffc2332b; color:#ffc233; }
+.hm-best { left:490px; top:290px; width:260px; transform:translateZ(90px); }
+.hm-best-row { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px; padding:8px 0; border-top:1px solid #ffffff10; }
+.hm-best-row strong { display:block; font:700 13px/1.2 var(--font-ui); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px; }
+.hm-best-tag { display:inline-block; margin-top:4px; padding:2px 7px; border-radius:999px; font:700 10px var(--font-ui); background:#ffffff12; color:#dfe6e2; }
+.hm-best-tag[data-k="gun"] { background:#d79a4f2b; color:#f0b56c; } .hm-best-tag[data-k="spirit"] { background:#b88cf02b; color:#cfaefc; } .hm-best-tag[data-k="hybrid"] { background:#62f8b524; color:#7ff6c7; }
+.hm-best-wr { text-align:right; } .hm-best-wr b { display:block; font:700 18px/1 "Retail Demo","Barlow Condensed",var(--font-ui); color:#9fe2c5; } .hm-best-wr small { color:#a0b3aa; font-size:11px; }
 .home-mocks.is-compact .hm-scene > .hm-card:not(.hm-main) { display:none; }
 .home-mocks.is-compact .hm-main { left:0 !important; top:0 !important; width:470px; }
 </style>
@@ -11240,12 +11242,16 @@ async function matchMechFill(box,player,info) {
   const imp = el('div','hm-card hm-imp');
   imp.append(el('h3',null,'Impacto dos itens'));
   const impRows = [4.1,3.2,2.6,-1.8].map(v => { const r = el('div','hm-imp-row'); const ic = el('span','hm-item hm-item-sm'); const bar = el('i'); bar.style.setProperty('--w',Math.abs(v) * 20 + '%'); if (v < 0) bar.classList.add('neg'); r.append(ic,bar,el('b',null,(v > 0 ? '+' : '−') + nf(Math.abs(v),1) + '%')); imp.append(r); return ic; });
-  const ord = el('div','hm-card hm-ord');
-  ord.append(el('h3',null,'Ordem de habilidades'));
-  const seq = el('div','hm-seq');
-  [1,2,1,4,1,3,1,2,2,4,3,3].forEach((k,i) => { const c = el('span','hm-seq-c',String(k)); c.dataset.k = k; seq.append(c); });
-  ord.append(seq);
-  scBuilds.append(ord,imp,build);
+  const best = el('div','hm-card hm-best');
+  best.append(el('h3',null,'Melhores builds'));
+  for (const [name,style,styleKey,wr,games] of [['Sniper Hybrid [PRO]','Híbrida','hybrid',57.3,12.4],['Crow Gun Carry','Gun','gun',56.1,8.9],['Stake Spirit Burst','Spirit','spirit',55.2,6.1]]) {
+    const r = el('div','hm-best-row');
+    const t = el('div'); const tg = el('span','hm-best-tag',style); tg.dataset.k = styleKey;
+    t.append(el('strong',null,name),tg);
+    const w = el('div','hm-best-wr'); w.append(el('b',null,nf(wr,1) + '%'),el('small',null,nf(games,1) + 'K'));
+    r.append(t,w); best.append(r);
+  }
+  scBuilds.append(best,imp,build);
   stage.append(scTracker,scHeroes,scBuilds);
   // itens de verdade do catálogo (ícones e cores por categoria)
   cachedHeroJson(api + '/assets/items/by-type/upgrade?language=' + POMBO_API_LANG).then(list => {
