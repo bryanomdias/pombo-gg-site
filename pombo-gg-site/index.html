@@ -4604,7 +4604,8 @@ function lbNormalize(payload) {
   if (!Array.isArray(source)) throw new Error('Invalid leaderboard response');
   const rows = source.filter(e => e && Number.isInteger(Number(e.rank)) && Number(e.rank)>0).map(e => ({
     rank:Number(e.rank),name:trackerVisibleName(e.account_name ?? e.name ?? e.player_name) || lbText.unknown + ' #' + e.rank,
-    id:lbId(e),heroes:(Array.isArray(e.top_hero_ids) ? e.top_hero_ids : []).map(Number).filter(id=>Number.isInteger(id)&&id>0).slice(0,3)
+    id:e.account_id==null?null:trackerId(String(e.account_id)),resolved:e.account_id!=null,
+    cands:[...new Set((Array.isArray(e.possible_account_ids)?e.possible_account_ids:[]).map(id=>trackerId(String(id))).filter(Boolean))],heroes:(Array.isArray(e.top_hero_ids) ? e.top_hero_ids : []).map(Number).filter(id=>Number.isInteger(id)&&id>0).slice(0,3)
   })).sort((a,b)=>a.rank-b.rank);
   if (source.length && !rows.length) throw new Error('Invalid leaderboard entries');
   return rows;
@@ -4628,6 +4629,24 @@ function lbInit() {
   $('lb-search').addEventListener('input',()=>{lbState.page=1;lbRender()});
   $('lb-prev').addEventListener('click',()=>{lbState.page--;lbRender()});
   $('lb-next').addEventListener('click',()=>{lbState.page++;lbRender()});
+}
+// A Valve só manda o nome de cada jogador; a API procura contas com esse nome, e nomes se repetem.
+// Para não mostrar dados de outra pessoa, conferimos o rank de cada candidato: no leaderboard só tem
+// gente do topo, então fica o candidato com MMR compatível com a página (o de maior MMR entre os plausíveis).
+async function lbResolve(entries) {
+  const todo=entries.filter(e=>!e.resolved);
+  const ids=[...new Set(todo.flatMap(e=>e.cands.length<=25?e.cands:[]))];
+  if(ids.length) await trackerBatchRanks(ids).catch(()=>{});
+  const flat=id=>trackerRankCache.get(id)?.last_match?.player_rank_final_flat_progress ?? (trackerRankCache.get(id)?.rank>0 ? ((trackerRankCache.get(id).rank-1)*6500+(trackerRankCache.get(id).subrank-1)*1000) : null);
+  const best=todo.map(e=>Math.max(...e.cands.map(flat).filter(Number.isFinite),-Infinity)).filter(Number.isFinite).sort((a,b)=>a-b);
+  const median=best.length?best[Math.floor(best.length/2)]:null;
+  const floor=median==null?-Infinity:median-13000; // até ~2 ranks abaixo da mediana da página
+  for(const e of todo){
+    e.resolved=true; e.id=null;
+    if(!e.cands.length||e.cands.length>25) continue;
+    const ok=e.cands.map(id=>[id,flat(id)]).filter(([,v])=>Number.isFinite(v)&&v>=floor).sort((a,b)=>b[1]-a[1]);
+    if(ok.length) e.id=ok[0][0];
+  }
 }
 function lbHeroOptions() {
   const select=$('lb-hero'), chosen=select.value;
@@ -4671,6 +4690,7 @@ function lbRender() {
   if (lbState.pending) {lbMessage(t.loading);return}
   if (lbState.error) {lbMessage(t.error);return}
   if (!visible.length) {lbMessage(t.empty);return}
+  if(visible.some(e=>!e.resolved)){ lbResolve(visible).then(()=>{ if(token===lbState.render) lbRender(); }); }
   const scope=hero?$('lb-hero').value:'all', cells=[];
   // pódio com os 3 primeiros (só na primeira página e sem busca)
   const podium=$('lb-podium'), podFor=new Map();
