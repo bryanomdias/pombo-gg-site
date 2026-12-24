@@ -12147,11 +12147,11 @@ async function renderHeroStyle(hero) {
       const li = trackerNode('li'); if (k === top[0]) li.className = 'is-top';
       const head = trackerNode('div'); head.append(trackerNode('b',k),trackerNode('span',String(v)));
       const bar = trackerNode('i'); bar.style.setProperty('--w',v + '%');
-      li.append(head,bar,trackerNode('small',d)); list.append(li);
+      li.append(head,bar); list.append(li);
     }
     const body = trackerNode('div',undefined,'hs-body'); body.append(svg,list);
     const foot = trackerNode('p','Comparado com os outros heróis no elo e período escolhidos, com números por minuto: 50 é a média dos heróis, 70 já é bem acima e 30 bem abaixo.','hs-foot');
-    box.replaceChildren(trackerNode('h2','Perfil do herói'),body,foot);
+    box.replaceChildren(trackerNode('h2','Perfil do herói'),body);
   } catch { if (mine === heroStyleRequest) box.hidden = true; }
 }
 </script>
