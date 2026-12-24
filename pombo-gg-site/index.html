@@ -4149,6 +4149,9 @@ a.lb-pod:hover { border-color:var(--pod); }
   #leaderboards .lb-search { max-width:none; }
 }
 </style>
+<style>
+#leaderboards .lb-subtitle[hidden] { display:none !important; }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -4246,7 +4249,7 @@ a.lb-pod:hover { border-color:var(--pod); }
 </section>
 
 <section id="leaderboards" aria-labelledby="lb-title" data-no-i18n hidden>
-  <div class="lb-heading"><div><h1 id="lb-title">Leaderboards</h1><p id="lb-subtitle" class="lb-subtitle"></p></div></div>
+  <div class="lb-heading"><div><h1 id="lb-title">Leaderboards</h1><p id="lb-subtitle" class="lb-subtitle" hidden></p></div></div>
   <div class="lb-surface">
     <div class="lb-tabs" role="group" aria-label="Leaderboard">
       <button class="lb-tab" type="button" id="lb-regional" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg><span id="lb-regional-label"></span></button>
