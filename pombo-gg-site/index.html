@@ -3983,7 +3983,7 @@ a.me-hl-row:hover { background:#ffffff08; }
 /* Companion: fade circular verde menta / branco apenas no texto. */
 @keyframes companion-shine {
   0% { background-position:120% 50%; }
-  28%, 100% { background-position:-20% 50%; }
+  40%, 100% { background-position:-20% 50%; }
 }
 .nav-companion-gradient { display:inline-block; }
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {
@@ -3995,7 +3995,7 @@ a.me-hl-row:hover { background:#ffffff08; }
     background-clip:text;
     color:transparent;
     -webkit-text-fill-color:transparent;
-    animation:companion-shine 4s cubic-bezier(.4,0,.2,1) infinite;
+    animation:companion-shine 6s ease-in-out infinite;
   }
   .nav-companion:hover .nav-companion-gradient { filter:brightness(1.1) drop-shadow(0 0 6px #62f8b566); }
 }
