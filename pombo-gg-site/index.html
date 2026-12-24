@@ -4072,6 +4072,83 @@ main:has(> #leaderboards:not([hidden])) { max-width:1320px; }
 }
 
 </style>
+<style>
+/* ---------- Leaderboards no visual do resto do site ---------- */
+#leaderboards { max-width:1180px; margin:0 auto; padding:40px 24px 64px; }
+#leaderboards .lb-heading { margin:0 0 22px; }
+#leaderboards h1 { font:800 clamp(44px,6vw,72px)/1 var(--font-ui) !important; letter-spacing:-.03em; margin:0 0 10px !important; color:#f4f5f4; }
+#leaderboards .lb-subtitle { color:#a0b3aa; font-size:15px; }
+#leaderboards .lb-surface { background:none !important; border:0 !important; border-radius:0 !important; overflow:visible !important; }
+#leaderboards .lb-tabs { gap:6px; padding:5px !important; border:1px solid #ffffff14 !important; border-radius:999px; width:max-content; background:#ffffff06; margin-bottom:14px; }
+#leaderboards .lb-tab { padding:9px 16px !important; border:0 !important; border-radius:999px; color:#a0b3aa; font:700 14px var(--font-ui); }
+#leaderboards .lb-tab[aria-pressed="true"] { background:#62f8b5; color:#06140e !important; }
+#leaderboards .lb-tab[aria-pressed="true"] svg { stroke:#06140e; }
+#leaderboards .lb-controls { padding:0 !important; margin-bottom:10px; align-items:center !important; }
+#leaderboards .lb-field { display:flex !important; align-items:center; gap:8px; min-width:0 !important; height:44px; padding:0 6px 0 16px; border:1px solid #ffffff1f; border-radius:999px; background:#ffffff08; color:#a0b3aa; font:600 13px var(--font-ui); }
+#leaderboards .lb-field select { min-height:0 !important; height:40px; border:0 !important; background:transparent !important; color:#f4f5f4 !important; font:700 14px var(--font-ui) !important; padding:0 8px 0 0 !important; cursor:pointer; }
+#leaderboards .lb-field select option { background:#0b0e0e; color:#f4f5f4; }
+#leaderboards .lb-search { flex:1; max-width:360px; padding-right:16px; }
+#leaderboards .lb-search span { display:none; }
+#leaderboards .lb-search input { width:100%; min-height:0 !important; height:40px; border:0 !important; background:transparent !important; color:#f4f5f4 !important; font:600 14px var(--font-ui) !important; padding:0 !important; outline:none; }
+#leaderboards .lb-refresh { width:44px; height:44px; min-height:0 !important; padding:0 !important; border-radius:50% !important; border:1px solid #ffffff1f !important; background:#ffffff08 !important; font-size:17px; }
+#leaderboards .lb-status { padding:0 2px 16px !important; color:#7d8c86; }
+/* pódio */
+.lb-podium { display:grid; grid-template-columns:1fr 1.12fr 1fr; align-items:end; gap:16px; margin:6px 0 26px; }
+.lb-podium[hidden] { display:none; }
+.lb-pod { position:relative; display:grid; justify-items:center; gap:8px; padding:22px 16px 18px; border-radius:16px; background:linear-gradient(180deg,var(--pod-glow),#0b0e0e 55%); border:1px solid #ffffff12; color:#f4f5f4 !important; text-decoration:none; text-align:center; --pod:#c99875; --pod-glow:#c9987522; }
+.lb-pod[data-place="1"] { order:2; padding-top:30px; --pod:#e9bf6b; --pod-glow:#e9bf6b2e; border-color:#e9bf6b40; }
+.lb-pod[data-place="2"] { order:1; --pod:#becbd6; --pod-glow:#becbd622; }
+.lb-pod[data-place="3"] { order:3; }
+a.lb-pod:hover { border-color:var(--pod); }
+.lb-pod-place { position:absolute; top:12px; left:14px; font:400 30px/1 "Notable",var(--font-head); color:var(--pod); }
+.lb-pod-pic { display:grid; place-items:center; width:76px; height:76px; border-radius:50%; overflow:hidden; background:#1b2222; border:3px solid var(--pod); font:800 26px var(--font-ui); color:#a0b3aa; }
+.lb-pod[data-place="1"] .lb-pod-pic { width:92px; height:92px; }
+.lb-pod-pic img { width:100%; height:100%; object-fit:cover; }
+.lb-pod-name { max-width:100%; font:800 18px/1.2 var(--font-ui); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lb-pod-rank { min-height:30px; }
+.lb-pod-nums { display:grid; grid-template-columns:1fr 1fr; width:100%; border-top:1px solid #ffffff12; padding-top:10px; }
+.lb-pod-nums div + div { border-left:1px solid #ffffff12; }
+.lb-pod-nums small { display:block; color:#a0b3aa; font-size:11px; }
+.lb-pod-nums b { font:700 22px/1.1 "Retail Demo","Barlow Condensed",var(--font-ui); }
+.lb-pod-heroes { display:flex; gap:5px; }
+/* tabela em linhas */
+#leaderboards .lb-table { border-collapse:separate !important; border-spacing:0 6px; min-width:760px; }
+#leaderboards .lb-table th { background:none !important; border:0 !important; color:#7d8c86 !important; font:600 12px var(--font-ui) !important; text-transform:none !important; letter-spacing:0 !important; padding:4px 16px !important; }
+#leaderboards .lb-table td { border:0 !important; background:#0f1414; height:62px; padding:8px 16px !important; }
+#leaderboards .lb-table tbody tr td:first-child { border-radius:10px 0 0 10px; border-left:3px solid #ffffff14 !important; }
+#leaderboards .lb-table tbody tr td:last-child { border-radius:0 10px 10px 0; }
+#leaderboards .lb-table tbody tr:hover td { background:#151c1c; }
+#leaderboards .lb-table tbody tr:has(.lb-position[data-podium="1"]) td:first-child { border-left-color:#e9bf6b !important; }
+#leaderboards .lb-table tbody tr:has(.lb-position[data-podium="2"]) td:first-child { border-left-color:#becbd6 !important; }
+#leaderboards .lb-table tbody tr:has(.lb-position[data-podium="3"]) td:first-child { border-left-color:#c99875 !important; }
+#leaderboards .lb-table td.lb-empty { border-radius:10px !important; border-left:0 !important; }
+#leaderboards .lb-position { font:700 17px "Retail Demo","Barlow Condensed",var(--font-ui) !important; }
+#leaderboards .lb-avatar { width:40px; height:40px; flex-basis:40px; border-radius:50%; border:0; background:#1b2222; overflow:hidden; }
+#leaderboards .lb-avatar img { border-radius:50%; }
+#leaderboards .lb-player a, #leaderboards .lb-player-name { font:700 15px var(--font-ui); }
+#leaderboards .lb-rank { font:700 13px var(--font-ui); color:var(--rank,#dfe6e2); }
+#leaderboards .lb-rank img { width:32px; height:32px; }
+#leaderboards td.lb-number { font:700 17px "Retail Demo","Barlow Condensed",var(--font-ui) !important; }
+#leaderboards .lb-win { color:#39ffb0 !important; }
+#leaderboards .lb-hero { width:32px; height:32px; border:0; border-radius:8px; background:#1b2222; }
+#leaderboards .lb-footer { padding:10px 2px !important; }
+#leaderboards .lb-page-btn { width:38px; border-radius:50% !important; padding:0 !important; border:1px solid #ffffff1f !important; background:#ffffff08 !important; }
+@media (max-width:760px) {
+  #leaderboards { padding:24px 14px 48px; }
+  .lb-podium { grid-template-columns:1fr; gap:8px; }
+  .lb-pod { order:0 !important; grid-template-columns:auto 1fr auto; justify-items:start; align-items:center; text-align:left; gap:4px 12px; padding:12px 14px 12px 58px !important; }
+  .lb-pod-place { top:50%; translate:0 -50%; left:14px; font-size:20px; }
+  .lb-pod-pic, .lb-pod[data-place="1"] .lb-pod-pic { grid-row:1 / span 2; width:52px; height:52px; border-width:2px; font-size:18px; }
+  .lb-pod-name { font-size:15px; } .lb-pod-rank { grid-column:2; min-height:0; }
+  .lb-pod-nums { grid-column:3; grid-row:1 / span 2; width:auto; border:0; padding:0; grid-template-columns:auto; gap:4px; text-align:right; }
+  .lb-pod-nums div + div { border:0; } .lb-pod-nums b { font-size:17px; }
+  .lb-pod-heroes { display:none; }
+  #leaderboards .lb-controls { display:grid !important; grid-template-columns:1fr auto; }
+  #leaderboards .lb-field:not(.lb-search) { grid-column:1 / -1; } #leaderboards .lb-field select { flex:1; }
+  #leaderboards .lb-tabs { width:100%; } #leaderboards .lb-tab { flex:1; justify-content:center; }
+  #leaderboards .lb-search { max-width:none; }
+}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -4182,6 +4259,7 @@ main:has(> #leaderboards:not([hidden])) { max-width:1320px; }
       <button class="lb-refresh" type="button" id="lb-refresh" aria-label="Atualizar">↻</button>
     </div>
     <p class="lb-status" id="lb-status" role="status" aria-live="polite"></p>
+    <div class="lb-podium" id="lb-podium" hidden></div>
     <div class="lb-table-wrap"><table class="lb-table" aria-label="Leaderboard"><thead id="lb-head"></thead><tbody id="lb-body"></tbody></table></div>
     <div class="lb-footer"><span id="lb-count" class="lb-muted"></span><div class="lb-pagination"><button class="lb-page-btn" id="lb-prev" type="button">‹</button><span class="lb-page" id="lb-page"></span><button class="lb-page-btn" id="lb-next" type="button">›</button></div></div>
   </div>
@@ -4594,6 +4672,35 @@ function lbRender() {
   if (lbState.error) {lbMessage(t.error);return}
   if (!visible.length) {lbMessage(t.empty);return}
   const scope=hero?$('lb-hero').value:'all', cells=[];
+  // pódio com os 3 primeiros (só na primeira página e sem busca)
+  const podium=$('lb-podium'), podFor=new Map();
+  podium.replaceChildren();
+  const showPod=!query&&lbState.page===1&&visible.length>=3&&visible[0].rank===1;
+  podium.hidden=!showPod;
+  if(showPod){
+    for(const entry of visible.slice(0,3)){
+      const card=lbNode(entry.id?'a':'div',undefined,'lb-pod');card.dataset.place=String(entry.rank);
+      if(entry.id)card.href='#tracker/'+entry.id;
+      const pic=lbNode('span',entry.name.trim().slice(0,1).toUpperCase(),'lb-pod-pic');
+      const place=lbNode('b','#'+entry.rank,'lb-pod-place');
+      const name=lbNode('strong',entry.name,'lb-pod-name');
+      const chip=lbNode('div',undefined,'lb-pod-rank');
+      const nums=lbNode('div',undefined,'lb-pod-nums');
+      const mm=lbNode('div');mm.append(lbNode('small','MMR'),lbNode('b','—'));
+      const wr=lbNode('div');wr.append(lbNode('small',t.win),lbNode('b','—'));
+      nums.append(mm,wr);
+      const heroes=lbNode('div',undefined,'lb-pod-heroes');
+      for(const id of entry.heroes){const art=trackerHero(id),sp=lbNode('span',undefined,'lb-hero');sp.title=art.name;appendArtwork(sp,art.sources);heroes.append(sp);}
+      card.append(place,pic,name,chip,nums,heroes);
+      podium.append(card);
+      podFor.set(entry.rank,(profile,rank,stat)=>{
+        if(profile&&!pic.querySelector('img')){const img=trackerAvatar(profile,false);if(img)pic.replaceChildren(img);}
+        if(rank&&!chip.childElementCount)chip.append(trackerRankChip(rank,'lb-rank'));
+        const v=rank?.last_match?.player_rank_final_flat_progress;if(Number.isFinite(v))mm.lastChild.textContent=numbers.format(v);
+        if(stat&&stat.matches){wr.lastChild.textContent=percentage.format(stat.wins/stat.matches);}
+      });
+    }
+  }
   for (const entry of visible) {
     const row=$('lb-body').insertRow();
     const put=(value,cls)=>{const td=row.insertCell();if(cls)td.className=cls;if(value instanceof Node)td.append(value);else td.textContent=value;return td};
@@ -4609,7 +4716,7 @@ function lbRender() {
     }
     const win=put('—','lb-number lb-muted'), matches=put('—','lb-number lb-muted');
     const kda=hero?put('—','lb-number lb-muted'):null, souls=hero?put('—','lb-number lb-muted'):null;
-    cells.push({entry,avatar,tier,win,matches,kda,souls});
+    cells.push({entry,avatar,tier,mmr,win,matches,kda,souls,pod:podFor.get(entry.rank)});
   }
   const apply=()=>{
     if(token!==lbState.render)return;
@@ -4619,6 +4726,9 @@ function lbRender() {
       if(profile&&!c.avatar.querySelector('img')){const img=trackerAvatar(profile,false);if(img){img.loading='lazy';c.avatar.replaceChildren(img);}}
       const rank=trackerRankCache.get(id);
       if(rank&&!c.tier.querySelector('img'))c.tier.replaceChildren(trackerRankChip(rank,'lb-rank'));
+      const mmrV=rank?.last_match?.player_rank_final_flat_progress;
+      if(Number.isFinite(mmrV)&&c.mmr){c.mmr.textContent=numbers.format(mmrV);c.mmr.classList.remove('lb-muted');}
+      if(c.pod)c.pod(profile,rank,lbState.stats.get(scope+'|'+id));
       const stat=lbState.stats.get(scope+'|'+id);
       if(!stat||!stat.matches)continue;
       c.matches.textContent=numbers.format(stat.matches);
