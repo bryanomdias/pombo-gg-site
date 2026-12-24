@@ -3981,28 +3981,26 @@ a.me-hl-row:hover { background:#ffffff08; }
 </style>
 <style>
 /* Companion: fade circular verde menta / branco apenas no texto. */
-@property --companion-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-@keyframes companion-glow-cycle {
-  to { --companion-angle: 360deg; }
+@keyframes companion-shine {
+  0% { background-position:120% 50%; }
+  28%, 100% { background-position:-20% 50%; }
 }
 .nav-companion-gradient { display:inline-block; }
 @supports ((background-clip:text) or (-webkit-background-clip:text)) {
+  /* verde fixo; de tempos em tempos passa um brilho branco rápido da esquerda para a direita */
   .nav-companion-gradient {
-    background:conic-gradient(from var(--companion-angle,0deg) at 50% 50%, #58e8ae 0deg, #a2fbd5 70deg, #fff 135deg, #fff 180deg, #b6ffe0 245deg, #58e8ae 320deg, #58e8ae 360deg);
+    background:linear-gradient(105deg,#62f8b5 0%,#62f8b5 38%,#ffffff 50%,#62f8b5 62%,#62f8b5 100%) 120% 50% / 260% 100% no-repeat;
+    background-color:#62f8b5;
     -webkit-background-clip:text;
     background-clip:text;
     color:transparent;
     -webkit-text-fill-color:transparent;
-    animation:companion-glow-cycle 5s linear infinite;
+    animation:companion-shine 4s cubic-bezier(.4,0,.2,1) infinite;
   }
-  .nav-companion:hover .nav-companion-gradient { filter:brightness(1.08) drop-shadow(0 0 5px #58e8ae55); }
+  .nav-companion:hover .nav-companion-gradient { filter:brightness(1.1) drop-shadow(0 0 6px #62f8b566); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-companion-gradient { animation:none; }
+  .nav-companion-gradient { animation:none; background:none; color:#62f8b5; -webkit-text-fill-color:#62f8b5; }
 }
 @media (forced-colors: active) {
   .nav-companion-gradient { background:none; color:LinkText; -webkit-text-fill-color:currentColor; animation:none; }
