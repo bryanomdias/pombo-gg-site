@@ -4006,6 +4006,71 @@ a.me-hl-row:hover { background:#ffffff08; }
   .nav-companion-gradient { background:none; color:LinkText; -webkit-text-fill-color:currentColor; animation:none; }
 }
 </style>
+<style>
+
+/* Leaderboards */
+main:has(> #leaderboards:not([hidden])) { max-width:1320px; }
+#leaderboards { color:var(--text); }
+#leaderboards .lb-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin:0 0 26px; }
+#leaderboards h1 { font-size:clamp(30px,4vw,43px); line-height:1.15; margin:0 0 8px; }
+#leaderboards .lb-subtitle { margin:0; color:var(--muted); font-size:14px; }
+#leaderboards .lb-surface { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+#leaderboards .lb-tabs { display:flex; gap:22px; padding:0 22px; border-bottom:1px solid var(--line); }
+#leaderboards .lb-tab { display:inline-flex; align-items:center; gap:9px; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font:700 14px var(--font-ui); padding:18px 2px 16px; border-radius:0; cursor:pointer; }
+#leaderboards .lb-tab[aria-pressed="true"] { color:var(--sage); border-bottom-color:var(--sage); }
+#leaderboards .lb-tab svg { width:17px; height:17px; }
+#leaderboards .lb-controls { display:flex; align-items:end; gap:12px; flex-wrap:wrap; padding:18px 22px; }
+#leaderboards .lb-field { display:grid; gap:6px; min-width:140px; font-size:12px; color:var(--muted); font-weight:650; }
+#leaderboards .lb-field select,#leaderboards .lb-field input { min-height:42px; background:var(--control); border:1px solid var(--line); border-radius:8px; color:var(--text); font:600 13px var(--font-ui); padding:0 12px; width:100%; }
+#leaderboards .lb-search { flex:1; min-width:180px; max-width:340px; margin-left:auto; }
+#leaderboards .lb-refresh,#leaderboards .lb-page-btn { min-height:42px; border:1px solid var(--line); background:var(--control); color:var(--text); border-radius:8px; padding:0 13px; font:650 13px var(--font-ui); cursor:pointer; }
+#leaderboards button:hover:not(:disabled) { color:var(--sage); }
+#leaderboards button:disabled { opacity:.38; cursor:default; }
+#leaderboards .lb-status { padding:0 22px 14px; margin:0; font-size:12px; color:var(--muted); }
+#leaderboards .lb-table-wrap { overflow-x:auto; scrollbar-color:var(--line) transparent; }
+#leaderboards .lb-table { border-collapse:collapse; width:100%; min-width:740px; font:600 14px var(--font-ui); }
+#leaderboards .lb-table th,#leaderboards .lb-table td { text-align:left; padding:12px 17px; border-bottom:1px solid var(--rule); white-space:nowrap; }
+#leaderboards .lb-table th { background:var(--surface-hi); color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+#leaderboards .lb-table th:first-child,#leaderboards .lb-table td:first-child { padding-left:22px; width:72px; }
+#leaderboards .lb-table td { height:60px; }
+#leaderboards .lb-table tbody tr:hover { background:var(--surface-hi); }
+#leaderboards .lb-number { text-align:right!important; font-variant-numeric:tabular-nums; }
+#leaderboards .lb-position { font-size:15px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums; }
+#leaderboards .lb-position[data-podium="1"] { color:#e9bf6b; }
+#leaderboards .lb-position[data-podium="2"] { color:#becbd6; }
+#leaderboards .lb-position[data-podium="3"] { color:#c99875; }
+#leaderboards .lb-player { display:flex; align-items:center; gap:12px; min-width:175px; max-width:310px; }
+#leaderboards .lb-player a,#leaderboards .lb-player-name { color:var(--text); text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#leaderboards .lb-player a:hover { color:var(--sage); }
+#leaderboards .lb-avatar { display:grid; place-items:center; width:36px; height:36px; flex:0 0 36px; border-radius:8px; background:var(--surface-hi); border:1px solid var(--line); color:var(--muted); font-size:14px; overflow:hidden; }
+#leaderboards .lb-avatar img { width:100%; height:100%; object-fit:cover; border-radius:0; }
+#leaderboards .lb-heroes { display:flex; gap:5px; align-items:center; }
+#leaderboards .lb-hero { display:block; width:32px; height:32px; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--control); }
+#leaderboards .lb-hero img { width:100%; height:100%; object-fit:cover; }
+#leaderboards .lb-rank img { width:30px; height:30px; object-fit:contain; }
+#leaderboards .lb-rank { display:inline-flex; align-items:center; gap:6px; font-size:12px; }
+#leaderboards .lb-muted { color:var(--muted); font-weight:500; }
+#leaderboards .lb-win { color:var(--sage); }
+#leaderboards .lb-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:15px 22px; flex-wrap:wrap; }
+#leaderboards .lb-pagination { display:flex; align-items:center; gap:8px; }
+#leaderboards .lb-page-btn { min-height:34px; }
+#leaderboards .lb-page { font-size:12px; color:var(--muted); min-width:70px; text-align:center; }
+#leaderboards .lb-note { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:12px; margin:15px 2px; }
+#leaderboards .lb-note a { color:var(--muted); text-decoration:none; }
+#leaderboards .lb-note a:hover { color:var(--sage); }
+#leaderboards .lb-empty { padding:35px 22px!important; text-align:center!important; color:var(--muted); }
+#leaderboards :focus-visible { outline:2px solid var(--sage); outline-offset:3px; }
+@media(max-width:650px) {
+ #leaderboards .lb-tabs { padding-inline:14px; gap:16px; }
+ #leaderboards .lb-controls { padding:14px; gap:9px; }
+ #leaderboards .lb-field { min-width:120px; flex:1; }
+ #leaderboards .lb-search { margin-left:0; min-width:150px; max-width:none; }
+ #leaderboards .lb-status,#leaderboards .lb-footer { padding-inline:14px; }
+ #leaderboards .lb-table th,#leaderboards .lb-table td { padding-inline:12px; }
+ #leaderboards .lb-table th:first-child,#leaderboards .lb-table td:first-child { padding-left:14px; }
+}
+
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -4014,7 +4079,7 @@ a.me-hl-row:hover { background:#ffffff08; }
     <nav class="site-nav pombo-header-nav" aria-label="Navegação principal">
       <a class="nav-link" href="#herois" aria-current="page">Heróis</a>
       <a class="nav-link" href="#tracker">Tracker</a>
-      <a class="nav-link" href="#mapa">Mapa</a>
+      <a class="nav-link" href="#leaderboards">Leaderboards</a>
       <a class="nav-link nav-companion" href="#companion"><span class="nav-companion-gradient">Companion</span></a>
     </nav>
     <div class="pombo-header-actions">
@@ -4101,6 +4166,27 @@ a.me-hl-row:hover { background:#ffffff08; }
 </div>
 <a class="method-link" href="#metodologia">Metodologia e fonte</a>
 </section>
+
+<section id="leaderboards" aria-labelledby="lb-title" data-no-i18n hidden>
+  <div class="lb-heading"><div><h1 id="lb-title">Leaderboards</h1><p id="lb-subtitle" class="lb-subtitle"></p></div></div>
+  <div class="lb-surface">
+    <div class="lb-tabs" role="group" aria-label="Leaderboard">
+      <button class="lb-tab" type="button" id="lb-regional" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg><span id="lb-regional-label"></span></button>
+      <button class="lb-tab" type="button" id="lb-by-hero" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 4h8v7a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v5m-4 0h8"/></svg><span id="lb-by-hero-label"></span></button>
+    </div>
+    <div class="lb-controls">
+      <label class="lb-field"><span id="lb-region-label"></span><select id="lb-region"></select></label>
+      <label class="lb-field" id="lb-hero-field" hidden><span id="lb-hero-label"></span><select id="lb-hero"></select></label>
+      <label class="lb-field lb-search"><span id="lb-search-label"></span><input id="lb-search" type="search" autocomplete="off"></label>
+      <button class="lb-refresh" type="button" id="lb-refresh" aria-label="Atualizar">↻</button>
+    </div>
+    <p class="lb-status" id="lb-status" role="status" aria-live="polite"></p>
+    <div class="lb-table-wrap"><table class="lb-table" aria-label="Leaderboard"><thead id="lb-head"></thead><tbody id="lb-body"></tbody></table></div>
+    <div class="lb-footer"><span id="lb-count" class="lb-muted"></span><div class="lb-pagination"><button class="lb-page-btn" id="lb-prev" type="button">‹</button><span class="lb-page" id="lb-page"></span><button class="lb-page-btn" id="lb-next" type="button">›</button></div></div>
+  </div>
+  <div class="lb-note"><span id="lb-note"></span><a id="lb-map" href="#mapa"></a></div>
+</section>
+
 <section id="mapa" aria-labelledby="map-title" hidden>
   <h1 id="map-title">Mapa</h1>
   <p class="map-intro">Onde ficam os objetivos, o farm e os atalhos de The Cursed Apple. Clique num marcador para ver horários e como aproveitar.</p>
@@ -4417,6 +4503,192 @@ const POMBO_DEC = POMBO_LANG === 'en' ? '.' : ',';
 document.documentElement.lang = POMBO_LOCALE;
 </script>
 <script>
+
+/* Leaderboards: Valve rankings through the Deadlock API; statistics for visible rows only. */
+const lbText = {
+ pt:{subtitle:'Os melhores jogadores de Deadlock por região e herói.',regional:'Ranking regional',byHero:'Ranking por herói',region:'Região',hero:'Herói',search:'Buscar jogador',placeholder:'Nome ou posição',refresh:'Atualizar ranking',position:'Posição',player:'Jogador',rank:'Elo',heroes:'Heróis favoritos',matches:'Partidas',win:'Win rate',kda:'KDA',souls:'Souls/min',loading:'Carregando ranking…',error:'Não foi possível carregar o ranking. Tente atualizar.',empty:'Nenhum jogador encontrado.',showing:'Exibindo',of:'de',players:'jogadores',page:'Página',prev:'Página anterior',next:'Próxima página',source:'Fonte: Deadlock API · estatísticas das ranqueadas disponíveis nos últimos 30 dias.',map:'Mapa interativo →',mmr:'MMR real não é disponibilizado pela fonte.',updated:'Consultado às',unknown:'Jogador',sa:'América do Sul',na:'América do Norte',eu:'Europa',asia:'Ásia',oc:'Oceania'},
+ en:{subtitle:'The best Deadlock players by region and hero.',regional:'Regional ranking',byHero:'Hero ranking',region:'Region',hero:'Hero',search:'Find player',placeholder:'Name or rank',refresh:'Refresh leaderboard',position:'Rank',player:'Player',rank:'Rank tier',heroes:'Top heroes',matches:'Matches',win:'Win rate',kda:'KDA',souls:'Souls/min',loading:'Loading leaderboard…',error:'Could not load the leaderboard. Try refreshing.',empty:'No players found.',showing:'Showing',of:'of',players:'players',page:'Page',prev:'Previous page',next:'Next page',source:'Source: Deadlock API · available ranked match stats from the last 30 days.',map:'Interactive map →',mmr:'Actual MMR is not provided by the source.',updated:'Retrieved at',unknown:'Player',sa:'South America',na:'North America',eu:'Europe',asia:'Asia',oc:'Oceania'},
+ es:{subtitle:'Los mejores jugadores de Deadlock por región y héroe.',regional:'Ranking regional',byHero:'Ranking por héroe',region:'Región',hero:'Héroe',search:'Buscar jugador',placeholder:'Nombre o posición',refresh:'Actualizar ranking',position:'Posición',player:'Jugador',rank:'Rango',heroes:'Héroes favoritos',matches:'Partidas',win:'Win rate',kda:'KDA',souls:'Souls/min',loading:'Cargando ranking…',error:'No se pudo cargar el ranking. Intenta actualizar.',empty:'No se encontraron jugadores.',showing:'Mostrando',of:'de',players:'jugadores',page:'Página',prev:'Página anterior',next:'Página siguiente',source:'Fuente: Deadlock API · estadísticas de partidas clasificatorias disponibles de los últimos 30 días.',map:'Mapa interactivo →',mmr:'La fuente no proporciona el MMR real.',updated:'Consultado a las',unknown:'Jugador',sa:'Sudamérica',na:'Norteamérica',eu:'Europa',asia:'Asia',oc:'Oceanía'}
+}[POMBO_LANG];
+const lbState = {mode:'regional',page:1,rows:[],loadedKey:'',request:0,render:0,cache:new Map(),stats:new Map(),pending:false,error:false,loadedAt:0,timer:null,initialized:false};
+const LB_LIMIT = 25, LB_TTL = 15*60*1000;
+function lbNode(tag,value,cls) { return trackerNode(tag,value,cls); }
+function lbKey() { return $('lb-region').value + (lbState.mode === 'hero' ? '/' + $('lb-hero').value : ''); }
+function lbId(entry) {
+  const direct = entry.account_id == null ? null : trackerId(String(entry.account_id));
+  if (direct) return direct;
+  const choices = [...new Set((Array.isArray(entry.possible_account_ids) ? entry.possible_account_ids : []).map(id => trackerId(String(id))).filter(Boolean))];
+  return choices.length === 1 ? choices[0] : null;
+}
+function lbNormalize(payload) {
+  const source = Array.isArray(payload) ? payload : payload?.entries;
+  if (!Array.isArray(source)) throw new Error('Invalid leaderboard response');
+  const rows = source.filter(e => e && Number.isInteger(Number(e.rank)) && Number(e.rank)>0).map(e => ({
+    rank:Number(e.rank),name:trackerVisibleName(e.account_name ?? e.name ?? e.player_name) || lbText.unknown + ' #' + e.rank,
+    id:lbId(e),heroes:(Array.isArray(e.top_hero_ids) ? e.top_hero_ids : []).map(Number).filter(id=>Number.isInteger(id)&&id>0).slice(0,3)
+  })).sort((a,b)=>a.rank-b.rank);
+  if (source.length && !rows.length) throw new Error('Invalid leaderboard entries');
+  return rows;
+}
+function lbInit() {
+  if (lbState.initialized) return;
+  lbState.initialized=true;
+  const t=lbText;
+  for (const [id,value] of Object.entries({'lb-subtitle':t.subtitle,'lb-regional-label':t.regional,'lb-by-hero-label':t.byHero,'lb-region-label':t.region,'lb-hero-label':t.hero,'lb-search-label':t.search,'lb-note':t.source+' '+t.mmr,'lb-map':t.map})) $(id).textContent=value;
+  $('lb-search').placeholder=t.placeholder;
+  for (const [id,label] of [['lb-refresh',t.refresh],['lb-prev',t.prev],['lb-next',t.next]]) { $(id).title=label; $(id).setAttribute('aria-label',label); }
+  const region=$('lb-region');
+  for (const [key,name] of [['SAmerica',t.sa],['NAmerica',t.na],['Europe',t.eu],['Asia',t.asia],['Oceania',t.oc]]) region.add(new Option(name,key));
+  region.value=POMBO_LANG==='en'?'NAmerica':'SAmerica';
+  try { const last=sessionStorage.getItem('pombo.lb.region'); if ([...region.options].some(o=>o.value===last)) region.value=last; } catch {}
+  $('lb-regional').addEventListener('click',()=>lbMode('regional'));
+  $('lb-by-hero').addEventListener('click',()=>lbMode('hero'));
+  region.addEventListener('change',()=>{try{sessionStorage.setItem('pombo.lb.region',region.value)}catch{};lbLoad()});
+  $('lb-hero').addEventListener('change',()=>lbLoad());
+  $('lb-refresh').addEventListener('click',()=>lbLoad(true));
+  $('lb-search').addEventListener('input',()=>{lbState.page=1;lbRender()});
+  $('lb-prev').addEventListener('click',()=>{lbState.page--;lbRender()});
+  $('lb-next').addEventListener('click',()=>{lbState.page++;lbRender()});
+}
+function lbHeroOptions() {
+  const select=$('lb-hero'), chosen=select.value;
+  const roster=[...new Map([...snapshotData,...data].map(h=>[h.id,h])).values()].sort((a,b)=>a.name.localeCompare(b.name,POMBO_LOCALE));
+  select.replaceChildren(...roster.map(h=>new Option(h.name,String(h.id))));
+  if (roster.some(h=>String(h.id)===chosen)) select.value=chosen;
+}
+function lbMode(mode) {
+  if (mode===lbState.mode) return;
+  lbState.mode=mode;
+  $('lb-regional').setAttribute('aria-pressed',String(mode==='regional'));
+  $('lb-by-hero').setAttribute('aria-pressed',String(mode==='hero'));
+  $('lb-hero-field').hidden=mode!=='hero';
+  if(mode==='hero') lbHeroOptions();
+  lbLoad();
+}
+function lbMessage(message) {
+  const row=$('lb-body').insertRow(), td=row.insertCell(); td.colSpan=lbState.mode==='hero'?8:7; td.className='lb-empty';td.textContent=message;
+}
+function lbRender() {
+  const t=lbText, hero=lbState.mode==='hero', token=++lbState.render;
+  clearTimeout(lbState.timer);
+  const headers=[t.position,t.player,t.rank,'MMR',...(hero?[]:[t.heroes]),t.win,t.matches,...(hero?[t.kda,t.souls]:[])];
+  const head=lbNode('tr'); headers.forEach((name,i)=>{
+    const th=lbNode('th',name); th.scope='col';
+    if(i===3||i>=(hero?4:5))th.className='lb-number';
+    if(name==='MMR')th.title=t.mmr;
+    head.append(th);
+  });
+  $('lb-head').replaceChildren(head);$('lb-body').replaceChildren();
+  const query=$('lb-search').value.trim().toLocaleLowerCase(POMBO_LOCALE).replace(/^#/,'');
+  const filtered=lbState.rows.filter(e=>!query || (/^\d+$/.test(query)?String(e.rank)===query:e.name.toLocaleLowerCase(POMBO_LOCALE).includes(query)));
+  const count=filtered.length,total=Math.max(1,Math.ceil(count/LB_LIMIT));
+  lbState.page=Math.min(total,Math.max(1,lbState.page));
+  const start=(lbState.page-1)*LB_LIMIT, visible=filtered.slice(start,start+LB_LIMIT);
+  $('lb-prev').disabled=lbState.page<=1||lbState.pending;
+  $('lb-next').disabled=lbState.page>=total||lbState.pending;
+  $('lb-page').textContent=t.page+' '+lbState.page+' / '+total;
+  $('lb-count').textContent=count?t.showing+' '+(start+1)+'–'+(start+visible.length)+' '+t.of+' '+numbers.format(count):'—';
+  $('lb-refresh').disabled=lbState.pending;
+  if (lbState.pending) {lbMessage(t.loading);return}
+  if (lbState.error) {lbMessage(t.error);return}
+  if (!visible.length) {lbMessage(t.empty);return}
+  const scope=hero?$('lb-hero').value:'all', cells=[];
+  for (const entry of visible) {
+    const row=$('lb-body').insertRow();
+    const put=(value,cls)=>{const td=row.insertCell();if(cls)td.className=cls;if(value instanceof Node)td.append(value);else td.textContent=value;return td};
+    const rank=put('#'+entry.rank,'lb-position');if(entry.rank<=3)rank.dataset.podium=String(entry.rank);
+    const who=lbNode('div',undefined,'lb-player'), avatar=lbNode('span',entry.name.trim().slice(0,1).toUpperCase(),'lb-avatar');
+    const name=entry.id?trackerProfileLink(entry.id,entry.name):lbNode('span',entry.name,'lb-player-name');
+    name.title=entry.name;who.append(avatar,name);put(who);
+    const tier=put('—','lb-muted'), mmr=put('—','lb-number lb-muted');mmr.title=t.mmr;
+    if(!hero){
+      const icons=lbNode('div',undefined,'lb-heroes');
+      for(const id of entry.heroes){const art=trackerHero(id),link=lbNode('a',undefined,'lb-hero');link.href='#heroi/'+id;link.title=art.name;link.setAttribute('aria-label',art.name);appendArtwork(link,art.sources);icons.append(link);}
+      put(icons.childElementCount?icons:'—');
+    }
+    const win=put('—','lb-number lb-muted'), matches=put('—','lb-number lb-muted');
+    const kda=hero?put('—','lb-number lb-muted'):null, souls=hero?put('—','lb-number lb-muted'):null;
+    cells.push({entry,avatar,tier,win,matches,kda,souls});
+  }
+  const apply=()=>{
+    if(token!==lbState.render)return;
+    for(const c of cells){
+      if(!c.entry.id)continue;
+      const id=c.entry.id, profile=trackerProfiles.get(id);
+      if(profile&&!c.avatar.querySelector('img')){const img=trackerAvatar(profile,false);if(img){img.loading='lazy';c.avatar.replaceChildren(img);}}
+      const rank=trackerRankCache.get(id);
+      if(rank&&!c.tier.querySelector('img'))c.tier.replaceChildren(trackerRankChip(rank,'lb-rank'));
+      const stat=lbState.stats.get(scope+'|'+id);
+      if(!stat||!stat.matches)continue;
+      c.matches.textContent=numbers.format(stat.matches);
+      c.win.textContent=percentage.format(stat.wins/stat.matches);
+      c.win.classList.toggle('lb-win',stat.wins/stat.matches>=.5);
+      if(c.kda)c.kda.textContent=stat.deaths>0?numbers.format((stat.kills+stat.assists)/stat.deaths):'—';
+      if(c.souls)c.souls.textContent=stat.time>0?numbers.format(Math.round(stat.souls/stat.time)):'—';
+    }
+  };
+  lbState.apply=apply;
+  apply();
+  lbState.timer=setTimeout(()=>{
+    if (token!==lbState.render||$('leaderboards').hidden)return;
+    const ids=[...new Set(cells.map(c=>c.entry.id).filter(Boolean))];
+    if(!ids.length)return;
+    trackerSteamProfiles(ids).then(()=>lbState.apply?.()).catch(()=>{});
+    trackerBatchRanks(ids).then(()=>lbState.apply?.()).catch(()=>{});
+    lbFetchStats(scope,ids).then(()=>lbState.apply?.()).catch(()=>{});
+  },200);
+}
+async function lbFetchStats(scope,ids) {
+  const missing=ids.filter(id=>!lbState.stats.has(scope+'|'+id));
+  if(!missing.length)return;
+  // A null indicates an in-flight request; remove on failure to permit retry.
+  for(const id of missing)lbState.stats.set(scope+'|'+id,null);
+  const params=new URLSearchParams({account_ids:missing.join(','),game_mode:'normal',match_mode:'ranked',min_unix_timestamp:String(Math.floor(Date.now()/1000)-30*86400)});
+  if(scope!=='all')params.set('hero_ids',scope);
+  try{
+    const rows=await getJson(api+'/players/hero-stats?'+params,25000);
+    if(!Array.isArray(rows))throw new Error('Invalid player stats');
+    const group=new Map(missing.map(id=>[id,{matches:0,wins:0,kills:0,deaths:0,assists:0,time:0,souls:0}]));
+    for(const r of rows){
+      const s=group.get(String(r.account_id));if(!s||(scope!=='all'&&String(r.hero_id)!==scope))continue;
+      const n=Number(r.matches_played), wins=Number(r.wins);
+      if(!Number.isFinite(n)||n<=0||!Number.isFinite(wins)||wins<0||wins>n)continue;
+      s.matches+=n;s.wins+=wins;s.kills+=Number(r.kills)||0;s.deaths+=Number(r.deaths)||0;s.assists+=Number(r.assists)||0;
+      const time=Number(r.time_played), rate=Number(r.networth_per_min);
+      if(time>0&&Number.isFinite(rate)){s.time+=time;s.souls+=rate*time;}
+    }
+    for(const [id,s] of group)lbState.stats.set(scope+'|'+id,s);
+  }catch(e){for(const id of missing)lbState.stats.delete(scope+'|'+id);throw e;}
+}
+async function lbLoad(force=false) {
+  const key=lbKey(), token=++lbState.request, t=lbText;
+  lbState.page=1;lbState.error=false;
+  let cached=lbState.cache.get(key);
+  if(!force&&cached&&Date.now()-cached.time<LB_TTL){
+    lbState.rows=cached.rows;lbState.loadedKey=key;lbState.loadedAt=cached.time;lbState.pending=false;
+    $('lb-status').textContent=t.updated+' '+new Date(cached.time).toLocaleTimeString(POMBO_LOCALE,{hour:'2-digit',minute:'2-digit'});
+    lbRender();return;
+  }
+  lbState.rows=[];lbState.pending=true;$('lb-status').textContent=t.loading;lbRender();
+  try{
+    const rows=lbNormalize(await getJson(api+'/leaderboard/'+key,25000));
+    const time=Date.now();lbState.cache.set(key,{rows,time});
+    if(token!==lbState.request)return;
+    lbState.rows=rows;lbState.loadedKey=key;lbState.loadedAt=time;
+    $('lb-status').textContent=t.updated+' '+new Date(time).toLocaleTimeString(POMBO_LOCALE,{hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    if(token!==lbState.request)return;
+    lbState.error=true;lbState.loadedKey='';$('lb-status').textContent=t.error;
+  }finally{if(token===lbState.request){lbState.pending=false;lbRender();}}
+}
+function openLeaderboards(){
+  lbInit();lbHeroOptions();
+  const key=lbKey();
+  if(lbState.pending)return;
+  if(lbState.loadedKey===key && Date.now()-lbState.loadedAt<LB_TTL){lbRender();return;}
+  lbLoad();
+}
+
 function showSection() {
   hideItemTooltip();
   if ($('guide-dialog').open) $('guide-dialog').close();
@@ -4425,11 +4697,11 @@ function showSection() {
   const selectedHero = heroId ? data.find(hero => hero.id === Number(heroId[1])) : null;
   ++heroRequest;
   if (location.hash === '#academy') history.replaceState(history.state, '', '#companion');
-  const sections = {'':'inicio','#inicio':'inicio','#metodologia':'metodologia','#herois':'tier-list','#tier-list':'tier-list','#mapa':'mapa','#companion':'companion'};
+  const sections = {'':'inicio','#inicio':'inicio','#metodologia':'metodologia','#herois':'tier-list','#tier-list':'tier-list','#mapa':'mapa','#leaderboards':'leaderboards','#companion':'companion'};
   const trackerRoute = /^#tracker(?:\/(\d{1,10}))?$/.exec(location.hash);
   const matchRoute = /^#partida\/(\d{1,12})(?:\?de=(\d{1,10}))?$/.exec(location.hash);
   const section = selectedHero ? 'hero-page' : trackerRoute ? 'tracker' : matchRoute ? 'partida' : (sections[location.hash] ?? 'tier-list');
-  for (const id of ['inicio','tier-list','herois','metodologia','hero-page','tracker','mapa','partida','companion','academy']) {
+  for (const id of ['inicio','tier-list','herois','metodologia','hero-page','tracker','mapa','leaderboards','partida','companion','academy']) {
     $(id).hidden = id !== section;
   }
   for (const link of document.querySelectorAll('.site-nav .nav-link')) {
@@ -4439,11 +4711,12 @@ function showSection() {
   }
   if (section === 'inicio') document.querySelector('.pombo-header-logo').setAttribute('aria-current','page');
   else document.querySelector('.pombo-header-logo').removeAttribute('aria-current');
-  if (showSection.previous && (showSection.previous === 'inicio' || section === 'inicio')) window.scrollTo(0,0);
+  if (showSection.previous && (showSection.previous === 'inicio' || section === 'inicio' || (section === 'leaderboards' && showSection.previous !== section))) window.scrollTo(0,0);
   showSection.previous = section;
-  const titles = {inicio:'Início',partida:'Partida','tier-list':'Heróis',herois:'Heróis',metodologia:'Metodologia',tracker:'Tracker',mapa:'Mapa',companion:'Companion',academy:'Academy'};
+  const titles = {inicio:'Início',partida:'Partida','tier-list':'Heróis',herois:'Heróis',metodologia:'Metodologia',tracker:'Tracker',mapa:'Mapa',leaderboards:'Leaderboards',companion:'Companion',academy:'Academy'};
   document.title = 'POMBO.GG | ' + (selectedHero?.name ?? titles[section]);
   if (section === 'herois') renderHeroDirectory();
+  if (section === 'leaderboards') openLeaderboards();
   if (section === 'mapa') openMap();
   else if (mapSelectedPoint) mapSelect(null);
   if (matchRoute) openMatch(matchRoute[1],matchRoute[2] ?? null);
@@ -10919,7 +11192,7 @@ Promise.all([loadRanks(),loadPatches()]).finally(() => {
     picker.querySelector('.pombo-language-options').setAttribute('aria-label',groupLabel);
     options.forEach(option => option.setAttribute('aria-pressed',String(option.dataset.language === language)));
     nav.querySelector('[href="#herois"]').textContent = heroes;
-    nav.querySelector('[href="#mapa"]').textContent = map;
+    nav.querySelector('[href="#leaderboards"]').textContent = 'Leaderboards';
     nav.setAttribute('aria-label',navLabel);
     summary.setAttribute('aria-label',pickerLabel + ' · ' + language.toUpperCase());
     if (button) button.textContent = download;
