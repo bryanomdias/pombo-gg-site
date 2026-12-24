@@ -3946,14 +3946,13 @@ a.me-hl-row:hover { background:#ffffff08; }
 <style>
 /* Academy: aba com gradiente que vai trocando de cor */
 @keyframes ac-cycle { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
-.site-nav.pombo-header-nav .nav-link.nav-academy, .ac-grad {
+.ac-grad {
   font-weight:800 !important;
   background:linear-gradient(90deg,#ffd1ef,#d2bcff,#a7e6ff,#b5ffd8,#fff2a8,#ffc2dc,#ffd1ef) 0% 50% / 300% 100%;
   -webkit-background-clip:text; background-clip:text; color:transparent !important; -webkit-text-fill-color:transparent;
   animation:ac-cycle 8s linear infinite;
 }
-.site-nav.pombo-header-nav .nav-link.nav-academy:hover { filter:brightness(1.15) drop-shadow(0 0 8px #d2bcff66); }
-@media (prefers-reduced-motion: reduce) { .site-nav.pombo-header-nav .nav-link.nav-academy, .ac-grad { animation-duration:30s; } }
+@media (prefers-reduced-motion: reduce) { .ac-grad { animation:none; } }
 #academy { max-width:1080px; margin:0 auto; padding:72px 24px; }
 .ac-hero { max-width:720px; }
 #academy h1 { margin:0 0 16px; font:800 clamp(38px,5.5vw,64px)/1.02 var(--font-ui); letter-spacing:-.025em; }
@@ -3961,7 +3960,7 @@ a.me-hl-row:hover { background:#ffffff08; }
 .ac-soon { display:inline-block; padding:8px 16px; border-radius:999px; border:1px solid #d2bcff55; color:#e6dcff; font:700 14px var(--font-ui); background:#d2bcff12; }
 </style>
 <style>
-/* celular: o menu cabe com as 5 abas (rola de lado se precisar) */
+/* celular: o menu cabe com as 4 abas (rola de lado se precisar) */
 @media (max-width:600px) {
   .site-nav.pombo-header-nav { gap:16px !important; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; max-width:100vw; }
   .site-nav.pombo-header-nav::-webkit-scrollbar { display:none; }
@@ -3980,6 +3979,35 @@ a.me-hl-row:hover { background:#ffffff08; }
 @media (max-width:1100px) { .site-nav.pombo-header-nav { gap:20px !important; } }
 @media (max-width:600px) { .site-nav.pombo-header-nav { gap:16px !important; } }
 </style>
+<style>
+/* Companion: fade circular verde menta / branco apenas no texto. */
+@property --companion-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes companion-glow-cycle {
+  to { --companion-angle: 360deg; }
+}
+.nav-companion-gradient { display:inline-block; }
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+  .nav-companion-gradient {
+    background:conic-gradient(from var(--companion-angle,0deg) at 50% 50%, #58e8ae 0deg, #a2fbd5 70deg, #fff 135deg, #fff 180deg, #b6ffe0 245deg, #58e8ae 320deg, #58e8ae 360deg);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+    animation:companion-glow-cycle 5s linear infinite;
+  }
+  .nav-companion:hover .nav-companion-gradient { filter:brightness(1.08) drop-shadow(0 0 5px #58e8ae55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-companion-gradient { animation:none; }
+}
+@media (forced-colors: active) {
+  .nav-companion-gradient { background:none; color:LinkText; -webkit-text-fill-color:currentColor; animation:none; }
+}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -3989,8 +4017,7 @@ a.me-hl-row:hover { background:#ffffff08; }
       <a class="nav-link" href="#herois" aria-current="page">Heróis</a>
       <a class="nav-link" href="#tracker">Tracker</a>
       <a class="nav-link" href="#mapa">Mapa</a>
-      <a class="nav-link nav-companion" href="#companion">Companion</a>
-      <a class="nav-link nav-academy" href="#academy">Academy</a>
+      <a class="nav-link nav-companion" href="#companion"><span class="nav-companion-gradient">Companion</span></a>
     </nav>
     <div class="pombo-header-actions">
       <details class="pombo-header-language" data-lang="pt">
@@ -4399,7 +4426,8 @@ function showSection() {
   const fromDirectory = Boolean(heroId?.[2]);
   const selectedHero = heroId ? data.find(hero => hero.id === Number(heroId[1])) : null;
   ++heroRequest;
-  const sections = {'':'inicio','#inicio':'inicio','#metodologia':'metodologia','#herois':'tier-list','#tier-list':'tier-list','#mapa':'mapa','#companion':'companion','#academy':'academy'};
+  if (location.hash === '#academy') history.replaceState(history.state, '', '#companion');
+  const sections = {'':'inicio','#inicio':'inicio','#metodologia':'metodologia','#herois':'tier-list','#tier-list':'tier-list','#mapa':'mapa','#companion':'companion'};
   const trackerRoute = /^#tracker(?:\/(\d{1,10}))?$/.exec(location.hash);
   const matchRoute = /^#partida\/(\d{1,12})(?:\?de=(\d{1,10}))?$/.exec(location.hash);
   const section = selectedHero ? 'hero-page' : trackerRoute ? 'tracker' : matchRoute ? 'partida' : (sections[location.hash] ?? 'tier-list');
