@@ -12565,21 +12565,28 @@ function hkRenderAbility(keepVideo) {
   tip.append(head);
   const body = hkEl('div','hk-tip-body');
   const d = a.description ?? {};
-  for (const key of ['desc','active','passive']) {
-    const markup = hkClean(d[key]);
-    if (!markup) continue;
-    const p = hkEl('p','hk-desc effect-description');
-    writeEffect(p,markup);
-    body.append(p);
-    if (key === 'desc') break;
+  const sections = a.tooltip_details?.info_sections ?? [];
+  // a API repete o texto: a descrição geral costuma ser a soma dos textos de cada seção
+  const hkNorm = m => itemText(m).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  const intros = sections.map(sec => hkNorm(hkClean(sec.loc_string))).filter(Boolean);
+  const seen = [];
+  const fresh = markup => {
+    const n = hkNorm(markup);
+    if (!n || seen.some(x => x.includes(n) || n.includes(x))) return false;
+    seen.push(n); return true;
+  };
+  const descKey = ['desc','active','passive'].find(k => hkClean(d[k]));
+  const descNorm = descKey ? hkNorm(hkClean(d[descKey])) : '';
+  if (descKey && !(intros.length && (intros.join('').includes(descNorm) || intros.some(x => descNorm.includes(x))))) {
+    const markup = hkClean(d[descKey]);
+    if (fresh(markup)) { const p = hkEl('p','hk-desc effect-description'); writeEffect(p,markup); body.append(p); }
   }
   // blocos de propriedades na ordem do jogo
   const shown = new Set();
-  const sections = a.tooltip_details?.info_sections ?? [];
   for (const sec of sections) {
     const part = hkEl('div','hk-sec');
     const intro = hkClean(sec.loc_string);
-    if (intro) { const p = hkEl('p','hk-desc effect-description'); writeEffect(p,intro); part.append(p); }
+    if (intro && fresh(intro)) { const p = hkEl('p','hk-desc effect-description'); writeEffect(p,intro); part.append(p); }
     for (const block of sec.properties_block ?? []) {
       const cells = hkEl('div','hk-cells');
       for (const prop of block.properties ?? []) {
