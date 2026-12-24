@@ -4396,6 +4396,7 @@ main:has(> #companion:not([hidden])) { max-width:1320px; }
 .hk-up-cost i { width:9px; height:9px; border-radius:50%; border:1.5px solid #8a7aa6; }
 .hk-up[aria-pressed="true"] .hk-up-cost i { background:var(--hk-spirit); border-color:var(--hk-spirit); box-shadow:0 0 6px #c58cffaa; }
 .hk-up-cost b { margin-left:4px; color:#8a7aa6; font:800 11px var(--font-ui); }
+.hk-up-lines { list-style:none; margin:6px 0 0; padding:0; display:grid; gap:3px; } .hk-up-text > .hk-up-lines:first-child { margin-top:0; } .hk-up-lines strong { color:#fff; font-weight:800; } .hk-up-lines strong[data-tone="spirit"] { color:var(--hk-spirit); } .hk-up-lines strong[data-tone="vitality"] { color:var(--hk-vit); } .hk-up-lines strong[data-tone="weapon"] { color:var(--hk-weapon); }
 .hk-video { border-radius:12px; overflow:hidden; background:#000; border:1px solid #ffffff14; aspect-ratio:16/9; }
 .hk-video video { display:block; width:100%; height:100%; object-fit:cover; }
 .hk-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
@@ -12541,6 +12542,22 @@ function hkCell(key,v,big) {
   }
   return cell;
 }
+function hkUpLines(ability,t) {
+  const out = [];
+  for (const pu of ability.upgrades?.[t]?.property_upgrades ?? []) {
+    const p = ability.properties?.[pu.name] ?? {};
+    const bonus = hkNum(pu.bonus);
+    if (bonus == null || bonus === 0) continue;
+    const scale = /scale/i.test(pu.upgrade_type ?? '');
+    let label = itemText(p.label || p.postvalue_label);
+    if (!label) label = String(pu.name).replace(/^Ability/,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
+    const post = scale ? '' : itemText(p.postfix);
+    const num = (bonus > 0 ? '+' : '−') + hkFmt(Math.abs(bonus),2) + post;
+    out.push({num:scale ? num.replace(/^([+−])/,'$1×') : num,label:scale ? label + ' ' + hkT('(escala com espírito)','(spirit scaling)','(escala con espíritu)') : label,
+      tone:scale ? 'spirit' : effectTone([p.css_class,pu.name].join(' '))});
+  }
+  return out;
+}
 function hkRenderAbility(keepVideo) {
   const box = $('hero-kit');
   const i = hkState.sel, a = hkState.abilities[i];
@@ -12623,7 +12640,7 @@ function hkRenderAbility(keepVideo) {
   const ups = hkEl('div','hk-ups');
   [1,2,5].forEach((cost,t) => {
     const markup = hkClean(d['t' + (t + 1) + '_desc']);
-    if (!markup && !a.upgrades?.[t]) return;
+    if (!markup && !hkUpLines(a,t).length) return;
     const b = hkEl('button','hk-up');
     b.type = 'button';
     b.setAttribute('aria-pressed',String(tier > t));
@@ -12632,6 +12649,20 @@ function hkRenderAbility(keepVideo) {
     pips.append(hkEl('b','',String(cost)));
     const txt = hkEl('span','hk-up-text');
     if (markup) writeEffect(txt,markup);
+    // o texto oficial costuma faltar ou citar só parte: montamos as linhas a partir dos números do upgrade
+    const plain = itemText(markup).toLowerCase();
+    const lines = hkUpLines(a,t).filter(l => !plain || !plain.includes(l.num.replace(/^[+−-]/,'').toLowerCase()));
+    if (lines.length) {
+      const ul = hkEl('ul','hk-up-lines');
+      for (const l of lines) {
+        const li = hkEl('li');
+        const n = hkEl('strong','',l.num);
+        if (l.tone) n.dataset.tone = l.tone;
+        li.append(n,' ' + l.label);
+        ul.append(li);
+      }
+      txt.append(ul);
+    }
     b.append(pips,txt);
     b.title = hkT('Aplicar melhoria','Apply upgrade','Aplicar mejora');
     b.addEventListener('click',() => { hkState.tiers[i] = (hkState.tiers[i] ?? 0) > t ? t : t + 1; hkRenderAbility(true); });
