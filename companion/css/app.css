@@ -1,0 +1,42 @@
+/* POMBO.GG Companion — mesmas cores e tipografia do site */
+:root {
+  --bg:#050707; --card:#0c0f0f; --card-2:#111615; --line:#ffffff14; --text:#f4f6f5; --muted:#93a19b; --dim:#62706a;
+  --mint:#62f8b5; --mint-2:#b5ffd8; --win:#62f8b5; --loss:#ff6b7a;
+  --spirit:#c58cff; --weapon:#f2a64a; --vitality:#7fd35a;
+  --font:"Plus Jakarta Sans","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; }
+body { font:500 14px/1.45 var(--font); color:var(--text); -webkit-font-smoothing:antialiased; user-select:none; overflow:hidden; }
+button { font:inherit; color:inherit; }
+:focus-visible { outline:2px solid var(--mint); outline-offset:2px; }
+img { display:block; }
+[hidden] { display:none !important; }
+.muted { color:var(--muted); }
+
+/* barra de título própria (janela sem moldura) */
+.titlebar { display:flex; align-items:center; gap:10px; height:44px; padding:0 6px 0 14px; background:#030404; border-bottom:1px solid var(--line); cursor:default; }
+.titlebar .brand { display:flex; align-items:center; gap:8px; pointer-events:none; }
+.brand .pigeon { width:26px; height:26px; object-fit:contain; }
+.brand .wordmark { height:17px; width:auto; }
+.brand .product { color:var(--mint); font:800 13px var(--font); letter-spacing:.01em; }
+.titlebar .drag { flex:1; align-self:stretch; }
+.win-btn { display:grid; place-items:center; width:36px; height:32px; border:0; border-radius:8px; background:none; color:var(--muted); cursor:pointer; }
+.win-btn:hover { background:#ffffff12; color:#fff; }
+.win-btn.close:hover { background:#e5484d; color:#fff; }
+.win-btn svg { width:14px; height:14px; }
+
+/* chips de status */
+.dot { width:8px; height:8px; border-radius:50%; background:var(--dim); flex-shrink:0; }
+.dot[data-on="true"] { background:var(--mint); box-shadow:0 0 0 4px #62f8b522; }
+.dot[data-warn="true"] { background:#ffb547; box-shadow:0 0 0 4px #ffb54722; }
+
+.hero-icon { position:relative; display:grid; place-items:center; width:36px; height:36px; border-radius:10px; overflow:hidden; background:#1a2120; color:#cfd8d4; font:800 12px var(--font); flex-shrink:0; }
+.hero-icon img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.item-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:9px; background:#1b2222; border:1px solid #ffffff14; flex-shrink:0; }
+.item-icon[data-slot="weapon"] { background:linear-gradient(180deg,#8a5a2a,#4a2d14); }
+.item-icon[data-slot="vitality"] { background:linear-gradient(180deg,#4f7a3a,#26401c); }
+.item-icon[data-slot="spirit"] { background:linear-gradient(180deg,#6b4a8e,#36224d); }
+.item-icon img { width:70%; height:70%; object-fit:contain; }
+
+.result-win { color:var(--win); } .result-loss { color:var(--loss); }

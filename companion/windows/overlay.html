@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>POMBO.GG Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/overlay.css">
+</head>
+<body>
+<div class="panel">
+  <header class="titlebar">
+    <div class="brand"><img class="pigeon" src="../img/pigeon.png" alt=""><span class="product">Companion</span></div>
+    <span class="clock" id="clock"></span>
+    <div class="drag"></div>
+    <button class="win-btn" type="button" data-action="close" data-icon="close" data-t-title="hide"></button>
+  </header>
+  <div class="body" id="body"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><img class="pigeon" src="../img/pigeon.png" alt="" width="28" height="28"><div><strong data-t="matchSaved"></strong><span id="toast-text"></span></div></div>
+</div>
+<script src="../js/shared.js"></script>
+<script src="../js/window.js"></script>
+<script src="../js/overlay.js"></script>
+</body>
+</html>
