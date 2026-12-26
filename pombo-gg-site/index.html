@@ -4420,6 +4420,32 @@ main:has(> #companion:not([hidden])) { max-width:1320px; }
 }
 @media (prefers-reduced-motion: reduce) { .hk-pick { transition:none; } }
 </style>
+<style>
+/* Home: mockups planos e nítidos (sem 3D, que deixava o texto borrado), troca de cena sem sobreposição */
+.home-mocks { perspective:none; }
+.hm-stage { width:770px; transform:none; transform-style:flat; }
+.hm-scene { transform-style:flat; }
+.hm-card { transform:none !important; backface-visibility:hidden; }
+.hm-scene .hm-card { opacity:0; translate:0 14px; transition:opacity .35s ease, translate .35s ease; transition-delay:0s !important; }
+.hm-scene.is-on .hm-card { opacity:1; translate:0 0; transition:opacity .6s ease, translate .8s cubic-bezier(.22,.8,.22,1); }
+.hm-scene.is-on .hm-card:nth-child(1) { transition-delay:.62s !important; }
+.hm-scene.is-on .hm-card:nth-child(2) { transition-delay:.52s !important; }
+.hm-scene.is-on .hm-card:nth-child(3) { transition-delay:.42s !important; }
+.hm-scene:not(.is-on) { visibility:hidden; transition:visibility 0s linear .4s; }
+.hm-scene.is-on { visibility:visible; }
+/* cartões mais à frente ficam por cima, como antes fazia a profundidade */
+.hm-sum, .hm-hp, .hm-imp { z-index:3; } .hm-radar, .hm-hl, .hm-best { z-index:2; } .hm-list, .hm-tbl, .hm-build { z-index:1; }
+/* tabela de heróis: cabeçalho alinhado com as colunas das linhas */
+.hm-tbl-head { grid-template-columns:68px 1fr 90px 70px 64px; column-gap:10px; padding-right:8px; }
+.hm-tbl-head span:first-child { grid-column:2; padding-left:76px; text-align:left; }
+.hm-tbl-tier { grid-template-columns:78px minmax(0,1fr); } .hm-tbl-rows { min-width:0; }
+.hm-tbl-row { grid-template-columns:16px 40px minmax(0,1fr) 84px 64px 58px; gap:8px; }
+.hm-tbl-head { grid-template-columns:70px minmax(0,1fr) 84px 64px 58px; column-gap:8px; } .hm-tbl-head span:first-child { padding-left:72px; }
+.hm-hp { left:430px; } .hm-hl { left:520px; top:380px; } .hm-best { left:500px; }
+.home-mocks.is-compact .hm-stage { width:500px; margin-left:calc(50% - 250px); }
+.home-mocks.is-compact .hm-list, .home-mocks.is-compact .hm-tbl, .home-mocks.is-compact .hm-build { left:0 !important; top:0 !important; }
+@media (prefers-reduced-motion: reduce) { .hm-scene .hm-card, .hm-scene.is-on .hm-card { transition:opacity .3s ease !important; translate:none; } }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -12303,7 +12329,7 @@ async function matchMechFill(box,player,info) {
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
   const tick = () => {
     x += (tx - x) * .08; y += (ty - y) * .08;
-    stage.style.transform = 'rotateY(' + (wrap.classList.contains('is-compact') ? x * 3 : -14 + x * 6).toFixed(2) + 'deg) rotateX(' + (6 - y * 5).toFixed(2) + 'deg)';
+    stage.style.transform = 'translate(' + (x * -6).toFixed(2) + 'px,' + (y * -5).toFixed(2) + 'px)';
     raf = Math.abs(tx - x) + Math.abs(ty - y) > .001 ? requestAnimationFrame(tick) : 0;
   };
   window.addEventListener('pointermove',e => {
