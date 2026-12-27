@@ -8,7 +8,7 @@ function renderTimers() {
   const s = P.state;
   const now = s.clockS;
   if (now == null || !s.inMatch) { strip.replaceChildren(); return; }
-  const list = upcomingTimers(now, 300).slice(0, 4);
+  const list = upcomingTimers(now, 300).slice(0, 3);
   strip.replaceChildren(...list.map(tm => {
     const row = el('div', 'tm');
     row.dataset.id = tm.id;

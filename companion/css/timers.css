@@ -1,19 +1,20 @@
 /* Faixa de timers logo abaixo do placar do topo: placas escuras como as do HUD, números em Retail Demo */
 body { background:transparent; pointer-events:none; display:flex; flex-direction:column; align-items:center; }
 .strip { display:flex; justify-content:center; gap:2px; padding:0; }
-.tm { display:flex; align-items:baseline; gap:8px; padding:5px 12px 6px; background:#050707e6; border-bottom:2px solid transparent; }
-.tm:first-child { border-bottom-left-radius:8px; } .tm:last-child { border-bottom-right-radius:8px; }
-.tm span { color:#c9d3cf; font:700 11.5px/1 var(--font); white-space:nowrap; }
-.tm b { color:#fff; font:700 17px/1 var(--num); letter-spacing:.03em; font-variant-numeric:tabular-nums; }
+.tm { display:flex; align-items:baseline; gap:6px; padding:3px 8px 4px; background:#050707e6; border-bottom:2px solid transparent; }
+.tm:first-child { border-bottom-left-radius:6px; } .tm:last-child { border-bottom-right-radius:6px; }
+.tm span { color:#c9d3cf; font:700 10px/1 var(--font); white-space:nowrap; }
+.tm b { color:#fff; font:700 13px/1 var(--num); letter-spacing:.03em; font-variant-numeric:tabular-nums; }
 .tm small { color:var(--dim); font:700 11px var(--font); margin-left:1px; }
 .tm i { display:none; }
 .tm[data-soon="true"] { border-bottom-color:var(--mint); }
+.tm { border-bottom-width:1.5px; }
 .tm[data-soon="true"] b { color:var(--mint); }
-.alerts { display:grid; gap:4px; margin-top:8px; width:330px; }
-.al { display:flex; gap:10px; align-items:center; padding:6px 12px 6px 8px; border-radius:6px; background:#070909eb; border-left:3px solid var(--loss); animation:al-in .25s ease; }
-.al .hero-icon { width:28px; height:32px; }
-.al .item-icon { width:30px; height:30px; }
-.al strong { display:block; color:#fff; font:700 12.5px/1.25 var(--font); }
-.al span { color:var(--muted); font:600 11.5px/1.3 var(--font); }
+.alerts { display:grid; gap:4px; margin-top:6px; width:280px; }
+.al { display:flex; gap:8px; align-items:center; padding:4px 10px 4px 6px; border-radius:6px; background:#070909eb; border-left:3px solid var(--loss); animation:al-in .25s ease; }
+.al .hero-icon { width:22px; height:26px; }
+.al .item-icon { width:24px; height:24px; }
+.al strong { display:block; color:#fff; font:700 11px/1.25 var(--font); }
+.al span { color:var(--muted); font:600 10px/1.3 var(--font); }
 @keyframes al-in { from { opacity:0; transform:translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .al { animation:none; } }

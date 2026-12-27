@@ -224,12 +224,12 @@ async function toggleOverlay() {
   });
 }
 // a faixa de timers fica centralizada logo abaixo do placar do topo do Deadlock
-const TIMERS_W = 820;
+const TIMERS_W = 600;
 let gameSize = null;
 function placeTimers(win) {
   if (!win || !gameSize?.w) return;
   const left = Math.round((gameSize.w - TIMERS_W) / 2);
-  const top = Math.round(gameSize.h * 0.082) + (Number(getSettings().timersOffset) || 0);
+  const top = Math.round(gameSize.h * 0.125) + (Number(getSettings().timersOffset) || 0);
   overwolf.windows.changePosition(win.id, Math.max(0, left), Math.max(0, top));
 }
 async function showTimers() { placeTimers(await windowCall('timers', 'show')); }
