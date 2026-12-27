@@ -19,6 +19,8 @@ const state = {
   items: {},              // steam_id ou nome -> itens
   outcome: null,
   history: [],            // match_history do GEP
+  alerts: [],             // compras relevantes dos inimigos nesta partida
+  clockS: null,
   saved: loadMatches(),
 };
 const listeners = new Set();
@@ -63,7 +65,12 @@ function handleInfo(info) {
       if (value && typeof value === 'object' && Object.keys(value).length) state.roster[key] = value;
       else delete state.roster[key];
     } else if (key.startsWith('items')) {
-      if (value && typeof value === 'object') state.items[String(value.steam_id && value.steam_id !== '0' ? value.steam_id : value.player_name)] = Array.isArray(value.items) ? value.items : [];
+      if (value && typeof value === 'object') {
+        const who = String(value.steam_id && value.steam_id !== '0' ? value.steam_id : value.player_name);
+        const list = Array.isArray(value.items) ? value.items : [];
+        checkEnemyItems(who, value.player_name, state.items[who], list);
+        state.items[who] = list;
+      }
     } else if (key === 'match_id' && value) {
       state.matchId = String(value);
     } else if (key === 'match_outcome') {
@@ -77,7 +84,7 @@ function handleEvents(events) {
     switch (ev.name) {
       case 'match_start': startMatch(); break;
       case 'match_end': finishMatch('event'); break;
-      case 'match_clock': state.clock = ev.data; emit('clock'); continue;
+      case 'match_clock': state.clock = ev.data; state.clockS = parseClock(ev.data); tickTimers(); emit('clock'); continue;
       case 'match_outcome': state.outcome = parse(ev.data)?.winning_team ?? state.outcome; break;
       default: break;
     }
@@ -86,7 +93,10 @@ function handleEvents(events) {
 }
 function startMatch() {
   state.inMatch = true;
-  state.roster = {}; state.items = {}; state.outcome = null; state.clock = null;
+  state.roster = {}; state.items = {}; state.outcome = null; state.clock = null; state.clockS = null;
+  state.alerts = []; firedTimers.clear(); itemsPrimed = false;
+  setTimeout(() => { itemsPrimed = true; }, 15000);   // ignora a carga inicial de itens ao entrar no meio da partida
+  if (getSettings().timers) windowCall('timers', 'show');
   state.startedAt = Date.now();
   state.finished = false;
   emit('match-start');
@@ -118,8 +128,59 @@ function finishMatch(source) {
       emit('match-saved', record);
     }
     state.inMatch = false;
+    windowCall('timers', 'hide');
     emit('state');
+    setTimeout(() => runSync(accountIdFromSteam64(state.steamId), 'match'), 90e3);
   }, 2500);
+}
+
+/* ---------- alertas: itens relevantes dos inimigos ---------- */
+let heroNames = new Map();
+heroCatalog().then(m => { heroNames = m; }).catch(() => {});
+let itemsPrimed = false;
+function heroLabel(p) {
+  const h = heroNames.get(Number(p?.hero_id));
+  if (h?.name) return h.name;
+  const n = String(p?.hero_name ?? '');
+  return n ? n.charAt(0) + n.slice(1).toLowerCase() : '';
+}
+function checkEnemyItems(who, playerName, before, after) {
+  const me = localPlayer();
+  const player = players().find(p => String(p.steam_id) === who || p.player_name === playerName);
+  if (!me || !player || !player.team_name || player.team_name === me.team_name) return;
+  if (!itemsPrimed || !before) return;            // primeira leitura: só registra
+  const had = new Set(before.map(i => i.class_name));
+  for (const item of after) {
+    if (had.has(item.class_name)) continue;
+    const rule = alertFor(item);
+    if (!rule) continue;
+    const alert = { at: Date.now(), clock: state.clock, hero_id: Number(player.hero_id) || null, hero: heroLabel(player), item, tip: rule.tip() };
+    state.alerts = [alert, ...state.alerts].slice(0, 12);
+    emit('enemy-item', alert);
+    const s = getSettings();
+    if (s.voiceItems) speak(L3(`${alert.hero} comprou ${item.name}`, `${alert.hero} bought ${item.name}`, `${alert.hero} compró ${item.name}`));
+  }
+}
+
+/* ---------- timers: avisos falados 30 s antes e na hora ---------- */
+const firedTimers = new Set();
+function tickTimers() {
+  const now = state.clockS;
+  if (now == null || /street/i.test(state.mode?.game_mode ?? '')) return;
+  const s = getSettings();
+  for (const tm of upcomingTimers(now, TIMER_WARN_S + 2)) {
+    if (!tm.voice) continue;
+    const warnKey = tm.id + ':' + tm.at + ':warn', nowKey = tm.id + ':' + tm.at + ':now';
+    if (tm.left <= TIMER_WARN_S && tm.left > TIMER_WARN_S - 6 && !firedTimers.has(warnKey)) {
+      firedTimers.add(warnKey);
+      if (s.voiceTimers) speak(L3(`${tm.name()} em 30 segundos`, `${tm.name()} in 30 seconds`, `${tm.name()} en 30 segundos`));
+      emit('timer', { ...tm, kind: 'warn' });
+    }
+    if (tm.left <= 0 && tm.left > -5 && !firedTimers.has(nowKey)) {
+      firedTimers.add(nowKey);
+      emit('timer', { ...tm, kind: 'now' });
+    }
+  }
 }
 
 /* ---------- GEP ---------- */
@@ -160,16 +221,17 @@ async function toggleOverlay() {
   });
 }
 function openDesktop() { return windowCall('desktop', 'show'); }
-function quitApp() { windowCall('overlay', 'close'); windowCall('desktop', 'close'); overwolf.windows.getCurrentWindow(r => overwolf.windows.close(r.window.id)); }
+function quitApp() { windowCall('timers', 'close'); windowCall('overlay', 'close'); windowCall('desktop', 'close'); overwolf.windows.getCurrentWindow(r => overwolf.windows.close(r.window.id)); }
 
 /* ---------- detecção do jogo ---------- */
 const isDeadlock = info => info && Math.floor(Number(info.id) / 10) === POMBO.GAME_ID;
 function onGame(info) {
+  if (isDeadlock(info)) rememberGamePath(info);
   const running = !!(isDeadlock(info) && info.isRunning);
   if (running === state.gameRunning) return;
   state.gameRunning = running;
   if (running) { setFeatures(); windowCall('overlay', 'show'); }
-  else { state.gep = 'idle'; state.inMatch = false; windowCall('overlay', 'close'); }
+  else { state.gep = 'idle'; state.inMatch = false; windowCall('overlay', 'close'); windowCall('timers', 'close'); setTimeout(() => runSync(accountIdFromSteam64(state.steamId), 'closed'), 30e3); }
   emit('state');
 }
 overwolf.games.onGameInfoUpdated.addListener(e => {
@@ -193,4 +255,11 @@ window.pombo = {
   toggleOverlay, openDesktop, quitApp,
   hideOverlay: () => windowCall('overlay', 'hide'),
   clearMatches() { state.saved = []; storeMatches(); emit('state'); },
+  sync, runSync: () => runSync(accountIdFromSteam64(state.steamId), 'manual'),
+  setTimersVisible(on) { setSettings({ timers: on }); if (state.inMatch) windowCall('timers', on ? 'show' : 'hide'); },
+  testVoice() { return speak(L3('Buffs das pontes em 30 segundos', 'Bridge buffs in 30 seconds', 'Buffs de los puentes en 30 segundos'), { force: true }); },
 };
+sync.onChange = () => emit('sync');
+// envio das partidas: ao abrir o app e a cada 30 minutos
+setTimeout(() => runSync(accountIdFromSteam64(state.steamId), 'start'), 20e3);
+setInterval(() => runSync(accountIdFromSteam64(state.steamId), 'interval'), 30 * 60e3);

@@ -72,7 +72,65 @@ function renderMatches() {
     return row;
   }));
 }
-function renderAll() { renderStatus(); renderAccount(); renderMatches(); }
+/* ---------- Voice Assistant e timers ---------- */
+function toggle(label, key, onChange) {
+  const row = el('label', 'toggle');
+  const input = el('input'); input.type = 'checkbox'; input.checked = !!getSettings()[key];
+  input.addEventListener('change', () => { setSettings({ [key]: input.checked }); onChange?.(input.checked); renderAssist(); });
+  row.append(input, el('span', '', label));
+  return row;
+}
+function renderAssist() {
+  document.getElementById('assist-title').textContent = 'Voice Assistant';
+  const box = document.getElementById('assist');
+  const s = getSettings();
+  const list = el('div', 'toggles');
+  list.append(
+    toggle(L3('Avisos falados', 'Spoken alerts', 'Avisos hablados'), 'voice'),
+    toggle(L3('Nascimentos do mapa (30 s antes)', 'Map spawns (30 s before)', 'Apariciones del mapa (30 s antes)'), 'voiceTimers'),
+    toggle(L3('Compras importantes dos inimigos', 'Key enemy purchases', 'Compras importantes de los enemigos'), 'voiceItems'),
+    toggle(L3('Mostrar os timers no jogo', 'Show timers in game', 'Mostrar los timers en el juego'), 'timers', on => P.setTimersVisible(on)));
+  const vol = el('label', 'volume');
+  const range = el('input'); range.type = 'range'; range.min = 0; range.max = 1; range.step = 0.05; range.value = s.volume;
+  range.addEventListener('change', () => setSettings({ volume: Number(range.value) }));
+  vol.append(el('span', '', L3('Volume', 'Volume', 'Volumen')), range);
+  const test = el('button', 'btn', L3('Testar voz', 'Test voice', 'Probar voz')); test.type = 'button';
+  test.addEventListener('click', () => { if (!P.testVoice()) test.textContent = L3('Sem voz no sistema', 'No system voice', 'Sin voz en el sistema'); });
+  box.replaceChildren(list, vol, test);
+}
+/* ---------- envio das partidas ---------- */
+function renderSync() {
+  document.getElementById('sync-title').textContent = L3('Envio das partidas', 'Match upload', 'Envío de partidas');
+  const box = document.getElementById('sync');
+  const st = P.sync.status;
+  const s = getSettings();
+  const line = el('div', 'status-row');
+  const d = el('span', 'dot');
+  d.dataset.on = String(st.state === 'ok'); d.dataset.warn = String(st.state === 'error' || st.state === 'nosteam');
+  const label = {
+    idle: L3('Esperando a primeira leitura', 'Waiting for the first scan', 'Esperando la primera lectura'),
+    scanning: L3('Lendo o cache do Steam…', 'Reading the Steam cache…', 'Leyendo la caché de Steam…'),
+    ok: L3(`${fmt(st.sent || 0)} partidas enviadas`, `${fmt(st.sent || 0)} matches sent`, `${fmt(st.sent || 0)} partidas enviadas`),
+    nosteam: L3('Não achei a pasta do Steam. Informe abaixo.', 'Couldn\'t find the Steam folder. Set it below.', 'No encontré la carpeta de Steam. Indícala abajo.'),
+    error: L3('A Deadlock API não respondeu. Tentamos de novo em 30 min.', 'The Deadlock API didn\'t respond. We\'ll retry in 30 min.', 'La Deadlock API no respondió. Reintentamos en 30 min.'),
+  }[st.state] ?? '';
+  line.append(d, el('span', '', label));
+  const sub = el('p', 'muted small', [st.lastRun ? L3('Última leitura: ', 'Last scan: ', 'Última lectura: ') + new Date(st.lastRun).toLocaleString(POMBO_LOCALE, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '', st.state === 'ok' && st.lastNew != null ? L3(`${st.lastNew} novas`, `${st.lastNew} new`, `${st.lastNew} nuevas`) : ''].filter(Boolean).join(' · '));
+  const how = el('p', 'safety', L3('O Companion lê só o cache de downloads do Steam (os endereços dos replays que o jogo já baixou) e manda o número de cada partida para a Deadlock API. Não lê a memória do jogo e não usa a sua sessão Steam.',
+    'The Companion only reads Steam\'s download cache (the replay addresses the game already downloaded) and sends each match number to the Deadlock API. It never reads game memory or uses your Steam session.',
+    'El Companion solo lee la caché de descargas de Steam (las direcciones de los replays que el juego ya descargó) y envía el número de cada partida a la Deadlock API. No lee la memoria del juego ni usa tu sesión de Steam.'));
+  const row = el('div', 'actions');
+  const now = el('button', 'btn primary', L3('Enviar agora', 'Upload now', 'Enviar ahora')); now.type = 'button';
+  now.disabled = st.state === 'scanning';
+  now.addEventListener('click', () => P.runSync());
+  row.append(now, toggle(L3('Enviar sozinho', 'Upload automatically', 'Enviar automáticamente'), 'sync'));
+  const path = el('label', 'path');
+  const input = el('input'); input.type = 'text'; input.value = s.steamPath || st.steamPath || ''; input.placeholder = 'C:/Program Files (x86)/Steam';
+  input.addEventListener('change', () => setSettings({ steamPath: input.value.trim() }));
+  path.append(el('span', '', L3('Pasta do Steam', 'Steam folder', 'Carpeta de Steam')), input);
+  box.replaceChildren(line, sub, row, path, how);
+}
+function renderAll() { renderStatus(); renderAccount(); renderMatches(); renderSync(); }
 
 applyCopy();
 setupWindowChrome({
@@ -87,6 +145,7 @@ if (window.overwolf) overwolf.settings.hotkeys.get(r => {
   const hk = r?.games?.[POMBO.GAME_ID]?.find(h => h.name === 'pombo_toggle') ?? r?.globals?.find(h => h.name === 'pombo_toggle');
   if (hk?.binding) document.getElementById('hotkey').textContent = hk.binding;
 });
-subscribe(() => renderAll());
+subscribe(type => { if (type === 'sync') renderSync(); else if (type !== 'clock') { renderStatus(); renderAccount(); renderMatches(); } });
+renderAssist();
 heroCatalog().then(h => { heroes = h; renderMatches(); }).catch(() => {});
 renderAll();

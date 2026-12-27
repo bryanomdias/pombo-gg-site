@@ -4,7 +4,7 @@
   "meta": {
     "name": "POMBO.GG Companion",
     "author": "POMBO.GG",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "minimum-overwolf-version": "0.270.0",
     "description": "Companion do POMBO.GG para Deadlock: builds contra o time inimigo e histórico das suas partidas.",
     "dock_button_title": "POMBO.GG",
@@ -13,13 +13,32 @@
     "launcher_icon": "icons/desktop-icon.ico",
     "window_icon": "icons/window-icon.png"
   },
-  "permissions": ["Hotkeys", "GameInfo"],
+  "permissions": [
+    "Hotkeys",
+    "GameInfo",
+    "FileSystem"
+  ],
   "data": {
     "start_window": "background",
-    "game_targeting": { "type": "dedicated", "game_ids": [24482] },
-    "game_events": [24482],
+    "game_targeting": {
+      "type": "dedicated",
+      "game_ids": [
+        24482
+      ]
+    },
+    "game_events": [
+      24482
+    ],
     "launch_events": [
-      { "event": "GameLaunch", "event_data": { "game_ids": [24482] }, "start_minimized": true }
+      {
+        "event": "GameLaunch",
+        "event_data": {
+          "game_ids": [
+            24482
+          ]
+        },
+        "start_minimized": true
+      }
     ],
     "hotkeys": {
       "pombo_toggle": {
@@ -43,8 +62,14 @@
         "resizable": true,
         "keep_window_location": true,
         "override_on_update": true,
-        "size": { "width": 1040, "height": 680 },
-        "min_size": { "width": 860, "height": 560 }
+        "size": {
+          "width": 1080,
+          "height": 760
+        },
+        "min_size": {
+          "width": 860,
+          "height": 560
+        }
       },
       "overlay": {
         "file": "windows/overlay.html",
@@ -55,9 +80,42 @@
         "focus_game_takeover": "ReleaseOnHidden",
         "focus_game_takeover_release_hotkey": "pombo_toggle",
         "override_on_update": true,
-        "size": { "width": 380, "height": 620 },
-        "min_size": { "width": 380, "height": 620 },
-        "start_position": { "top": 120, "left": 20 }
+        "size": {
+          "width": 380,
+          "height": 720
+        },
+        "min_size": {
+          "width": 380,
+          "height": 720
+        },
+        "start_position": {
+          "top": 120,
+          "left": 20
+        }
+      },
+      "timers": {
+        "file": "windows/timers.html",
+        "in_game_only": true,
+        "transparent": true,
+        "clickthrough": true,
+        "resizable": false,
+        "show_in_taskbar": false,
+        "grab_keyboard_focus": false,
+        "grab_focus_on_desktop": false,
+        "focus_game_takeover": "ReleaseOnHidden",
+        "override_on_update": true,
+        "size": {
+          "width": 300,
+          "height": 340
+        },
+        "min_size": {
+          "width": 300,
+          "height": 340
+        },
+        "start_position": {
+          "top": 260,
+          "left": 12
+        }
       }
     },
     "developer": {

@@ -38,3 +38,16 @@ select { height:38px; width:100%; padding:0 10px; border-radius:10px; border:1px
 .match a:hover { text-decoration:underline; }
 .empty { padding:26px; border-radius:12px; border:1px dashed #ffffff1f; color:var(--muted); text-align:center; }
 .span-2 { grid-column:1 / -1; }
+.toggles { display:grid; gap:10px; margin-bottom:14px; }
+.toggle { display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600; font-size:13.5px; }
+.toggle input { appearance:none; position:relative; width:34px; height:20px; margin:0; border-radius:999px; background:#ffffff1f; cursor:pointer; flex-shrink:0; transition:background .15s; }
+.toggle input::after { content:""; position:absolute; top:3px; left:3px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform .15s; }
+.toggle input:checked { background:var(--mint); }
+.toggle input:checked::after { transform:translateX(14px); background:#04110b; }
+.volume { display:flex; align-items:center; gap:12px; margin-bottom:12px; color:var(--muted); font-size:13px; font-weight:700; }
+.volume input { flex:1; accent-color:var(--mint); }
+.small { font-size:12.5px; margin:6px 0 12px; }
+.path { display:grid; gap:6px; margin-top:14px; color:var(--muted); font-size:12.5px; font-weight:700; }
+.path input { height:36px; padding:0 10px; border-radius:9px; border:1px solid var(--line); background:#060909; color:var(--text); font:600 13px var(--font); }
+#sync .actions { align-items:center; gap:16px; }
+@media (prefers-reduced-motion: reduce) { .toggle input, .toggle input::after { transition:none; } }

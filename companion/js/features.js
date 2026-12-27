@@ -1,0 +1,110 @@
+/* POMBO.GG Companion — configurações, timers do mapa, itens de alerta e voz. */
+'use strict';
+
+/* ---------- configurações (compartilhadas entre as janelas pelo localStorage) ---------- */
+const SETTINGS_KEY = 'pombo.settings';
+const SETTINGS_DEFAULT = { voice: true, volume: 0.9, voiceTimers: true, voiceItems: true, timers: true, sync: true, steamPath: '' };
+function getSettings() {
+  try { return { ...SETTINGS_DEFAULT, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
+}
+function setSettings(patch) {
+  const next = { ...getSettings(), ...patch };
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+  return next;
+}
+const L3 = (pt, en, es) => [pt, en, es][POMBO_LANGS.indexOf(POMBO_LANG)] ?? pt;
+
+/* ---------- timers do mapa (tempo do relógio da partida, em segundos) ----------
+ * Fontes: deadlock.wiki e guias atualizados (out–nov/2026). Valve muda isso com frequência:
+ * edite aqui depois de patches grandes.
+ * first = primeiro nascimento; every = repete em intervalo fixo; respawn = volta X s depois de limpo
+ * (isso depende de quando alguém limpa, então só mostramos como informação). */
+const MAP_TIMERS = [
+  { id: 'small',   first: 120, respawn: 85,  voice: false, name: () => L3('Acampamentos pequenos', 'Small camps', 'Campamentos pequeños') },
+  { id: 'crates',  first: 180, respawn: 180, voice: true,  name: () => L3('Caixas e estátuas', 'Crates and statues', 'Cajas y estatuas') },
+  { id: 'medium',  first: 300, respawn: 290, voice: false, name: () => L3('Acampamentos médios', 'Medium camps', 'Campamentos medianos') },
+  { id: 'buffs',   first: 300, every: 300,   voice: true,  name: () => L3('Buffs das pontes', 'Bridge buffs', 'Buffs de los puentes') },
+  { id: 'large',   first: 480, respawn: 335, voice: true,  name: () => L3('Acampamentos grandes', 'Large camps', 'Campamentos grandes') },
+  { id: 'sinners', first: 480, respawn: 300, voice: true,  name: () => "Sinner's Sacrifice" },
+  { id: 'urn',     first: 600, every: 300,   voice: true,  approx: true, name: () => L3('Urna de almas', 'Soul Urn', 'Urna de almas') },
+];
+const TIMER_WARN_S = 30;
+// próximos nascimentos a partir do tempo atual
+function upcomingTimers(now, horizon = 360) {
+  const out = [];
+  for (const tm of MAP_TIMERS) {
+    let at = tm.first;
+    if (tm.every && now > at) at = tm.first + Math.ceil((now - tm.first) / tm.every) * tm.every;
+    if (at < now || at - now > horizon) continue;
+    out.push({ ...tm, at, left: at - now });
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+function parseClock(text) {
+  if (typeof text === 'number') return text;
+  const parts = String(text ?? '').trim().split(':').map(Number);
+  if (!parts.length || parts.some(n => !Number.isFinite(n))) return null;
+  return parts.reduce((acc, n) => acc * 60 + n, 0);
+}
+
+/* ---------- itens dos inimigos que mudam a luta ----------
+ * Comparação pelo nome em inglês (o GEP manda o nome do jogo) e pelo class_name. */
+const ALERT_ITEMS = [
+  { match: ['unstoppable'],          tip: () => L3('imune a controle por alguns segundos', 'immune to crowd control for a few seconds', 'inmune al control por unos segundos') },
+  { match: ['metal skin'],           tip: () => L3('fica imune a balas por pouco tempo', 'becomes immune to bullets briefly', 'se vuelve inmune a las balas un momento') },
+  { match: ['ethereal shift'],       tip: () => L3('fica intocável por um tempo', 'becomes untargetable for a while', 'se vuelve intocable un tiempo') },
+  { match: ['divine barrier'],       tip: () => L3('dá escudo e velocidade a um aliado', 'gives an ally a shield and speed', 'da escudo y velocidad a un aliado') },
+  { match: ['healbane', 'toxic bullets', 'decay'], tip: () => L3('corta a sua cura', 'cuts your healing', 'reduce tu curación') },
+  { match: ['curse'],                tip: () => L3('pode te silenciar e travar seus itens', 'can silence you and lock your items', 'puede silenciarte y bloquear tus objetos') },
+  { match: ['knockdown'],            tip: () => L3('stun com atraso na cabeça do alvo', 'delayed stun on the target', 'aturdimiento con retraso sobre el objetivo') },
+  { match: ['silence wave', 'silencer'], tip: () => L3('silencia suas habilidades', 'silences your abilities', 'silencia tus habilidades') },
+  { match: ['phantom strike'],       tip: () => L3('salta em você e desarma', 'leaps onto you and disarms', 'salta sobre ti y desarma') },
+  { match: ['refresher'],            tip: () => L3('pode usar o ultimate duas vezes', 'can use the ultimate twice', 'puede usar la definitiva dos veces') },
+  { match: ['escalating exposure', 'mystic vulnerability'], tip: () => L3('você recebe mais dano espiritual', 'you take more spirit damage', 'recibes más daño espiritual') },
+  { match: ['inhibitor'],            tip: () => L3('reduz o seu dano', 'reduces your damage', 'reduce tu daño') },
+  { match: ['leech'],                tip: () => L3('rouba muita vida', 'heavy lifesteal', 'mucho robo de vida') },
+  { match: ['debuff remover', 'debuff reducer'], tip: () => L3('limpa os efeitos que você aplica', 'cleanses the effects you apply', 'limpia los efectos que aplicas') },
+  { match: ['rescue beam'],          tip: () => L3('puxa e cura aliados', 'pulls and heals allies', 'atrae y cura aliados') },
+];
+function alertFor(item) {
+  const hay = [item?.name, item?.class_name?.replace(/^upgrade_/, '').replace(/_/g, ' ')].filter(Boolean).join(' | ').toLowerCase();
+  return ALERT_ITEMS.find(a => a.match.some(m => hay.includes(m))) ?? null;
+}
+
+/* ---------- voz ---------- */
+let voiceCache = null;
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = speechSynthesis.getVoices();
+  if (!voices.length) return null;
+  const want = POMBO_LOCALE.toLowerCase();
+  return voices.find(v => v.lang.toLowerCase() === want) ?? voices.find(v => v.lang.toLowerCase().startsWith(want.slice(0, 2))) ?? null;
+}
+if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { voiceCache = pickVoice(); });
+// toca um "ding" curto antes da fala, para o aviso não se perder no som do jogo
+let audioCtx = null;
+function ding(volume) {
+  try {
+    audioCtx ??= new AudioContext();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.25 * volume, audioCtx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.3);
+  } catch { /* sem áudio */ }
+}
+function speak(text, { force = false } = {}) {
+  const s = getSettings();
+  if (!force && !s.voice) return false;
+  ding(s.volume);
+  if (!('speechSynthesis' in window)) return false;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = POMBO_LOCALE;
+  u.volume = Math.max(0, Math.min(1, Number(s.volume) || 0.9));
+  u.rate = 1.05;
+  voiceCache ??= pickVoice();
+  if (voiceCache) u.voice = voiceCache;
+  setTimeout(() => speechSynthesis.speak(u), 220);
+  return true;
+}
