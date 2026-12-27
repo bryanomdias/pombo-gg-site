@@ -176,7 +176,7 @@ function tickTimers() {
       firedTimers.add(key);
       // ao entrar no meio da partida, não dispara avisos que já passaram
       TIMER_CUES.filter(c => c.at > cue.at).forEach(c => firedTimers.add(tm.id + ':' + tm.at + ':' + c.kind));
-      if (s.voiceTimers && !playCue(tm, cue.kind)) {
+      if (s.voiceTimers && cueEnabled(tm.id, cue.kind) && !playCue(tm, cue.kind)) {
         const n = tm.name();
         const text = { '30': L3(`${n} em 30 segundos`, `${n} in 30 seconds`, `${n} en 30 segundos`), '10': L3(`${n} em 10 segundos`, `${n} in 10 seconds`, `${n} en 10 segundos`), now: L3(`${n} disponível`, `${n} available`, `${n} disponible`) }[cue.kind];
         if (cue.kind !== '10' || !tm.noClip) speak(text);

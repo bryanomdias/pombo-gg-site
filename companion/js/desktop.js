@@ -88,7 +88,7 @@ function renderAssist() {
   const list = el('div', 'toggles');
   list.append(
     toggle(L3('Avisos falados', 'Spoken alerts', 'Avisos hablados'), 'voice'),
-    toggle(L3('Nascimentos do mapa (30 s, 10 s e na hora)', 'Map spawns (30 s, 10 s and on spawn)', 'Apariciones del mapa (30 s, 10 s y al aparecer)'), 'voiceTimers'),
+    toggle(L3('Nascimentos do mapa', 'Map spawns', 'Apariciones del mapa'), 'voiceTimers'),
     toggle(L3('Mostrar os timers no jogo', 'Show timers in game', 'Mostrar los timers en el juego'), 'timers', on => P.setTimersVisible(on)));
   const vol = el('label', 'volume');
   const range = el('input'); range.type = 'range'; range.min = 0; range.max = 1; range.step = 0.05; range.value = s.volume;
@@ -100,7 +100,27 @@ function renderAssist() {
   off.append(el('span', '', L3('Distância do placar', 'Gap below scoreboard', 'Distancia del marcador')), offIn);
   const test = el('button', 'btn', L3('Testar voz', 'Test voice', 'Probar voz')); test.type = 'button';
   test.addEventListener('click', () => { if (!P.testVoice()) test.textContent = L3('Sem voz no sistema', 'No system voice', 'Sin voz en el sistema'); });
-  box.replaceChildren(list, vol, off, test);
+  // tabela: quais timers tocam, e em que momento
+  const table = el('table', 'cues');
+  const head = el('tr');
+  head.append(el('th', '', L3('Aviso de voz', 'Voice alert', 'Aviso de voz')), ...['30 s', '10 s', L3('Na hora', 'On spawn', 'Al aparecer')].map(x => el('th', '', x)));
+  const thead = el('thead'); thead.append(head);
+  const tbody = el('tbody');
+  for (const tm of MAP_TIMERS) {
+    const tr = el('tr');
+    tr.append(el('td', '', tm.name()));
+    for (const cue of TIMER_CUES) {
+      const td = el('td');
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = cueEnabled(tm.id, cue.kind);
+      cb.setAttribute('aria-label', tm.name() + ' · ' + ({ '30': '30 s', '10': '10 s', now: L3('na hora', 'on spawn', 'al aparecer') })[cue.kind]);
+      cb.disabled = !s.voice || !s.voiceTimers;
+      cb.addEventListener('change', () => setCue(tm.id, cue.kind, cb.checked));
+      td.append(cb); tr.append(td);
+    }
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  box.replaceChildren(list, table, vol, off, test);
 }
 /* ---------- envio das partidas ---------- */
 function renderSync() {

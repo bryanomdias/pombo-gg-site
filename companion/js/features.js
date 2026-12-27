@@ -31,6 +31,16 @@ const MAP_TIMERS = [
 const TIMER_WARN_S = 30;
 // avisos falados: 30 s antes, 10 s antes e na hora
 const TIMER_CUES = [{ kind: '30', at: 30 }, { kind: '10', at: 10 }, { kind: 'now', at: 0 }];
+// a pessoa escolhe, para cada timer, quais avisos tocam (padrão: todos)
+function cueEnabled(timerId, kind) {
+  const c = getSettings().cues?.[timerId];
+  return c?.[kind] !== false;
+}
+function setCue(timerId, kind, on) {
+  const cues = { ...(getSettings().cues ?? {}) };
+  cues[timerId] = { ...(cues[timerId] ?? {}), [kind]: on };
+  setSettings({ cues });
+}
 // próximos nascimentos a partir do tempo atual
 function upcomingTimers(now, horizon = 360) {
   const out = [];
