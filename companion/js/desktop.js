@@ -88,7 +88,7 @@ function renderAssist() {
   const list = el('div', 'toggles');
   list.append(
     toggle(L3('Avisos falados', 'Spoken alerts', 'Avisos hablados'), 'voice'),
-    toggle(L3('Nascimentos do mapa (30 s antes)', 'Map spawns (30 s before)', 'Apariciones del mapa (30 s antes)'), 'voiceTimers'),
+    toggle(L3('Nascimentos do mapa (30 s, 10 s e na hora)', 'Map spawns (30 s, 10 s and on spawn)', 'Apariciones del mapa (30 s, 10 s y al aparecer)'), 'voiceTimers'),
     toggle(L3('Mostrar os timers no jogo', 'Show timers in game', 'Mostrar los timers en el juego'), 'timers', on => P.setTimersVisible(on)));
   const vol = el('label', 'volume');
   const range = el('input'); range.type = 'range'; range.min = 0; range.max = 1; range.step = 0.05; range.value = s.volume;

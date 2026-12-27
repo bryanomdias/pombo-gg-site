@@ -12,7 +12,7 @@ App do POMBO.GG para Deadlock, feito para o Overwolf (Native, HTML/JS, sem etapa
 - **Faixa de timers no jogo**, centralizada logo abaixo do placar do topo (não recebe cliques; a distância ajusta no desktop): próximos nascimentos de acampamentos pequenos, caixas e estátuas,
   acampamentos médios, buffs das pontes, acampamentos grandes, Sinner's Sacrifice e urna, pelo relógio da partida.
   Também mostra por 20 s quando um inimigo compra um item que muda a luta.
-- **Voice Assistant**: avisa os nascimentos 30 s antes ("Buffs das pontes em 30 segundos"). Os alertas de itens são só visuais.
+- **Voice Assistant**: áudios gravados do POMBO (PT e EN, em `audio/<idioma>/<30|10|now>/<timer>.mp3`) 30 s antes, 10 s antes e no nascimento de acampamentos T1/T2/T3, caixas e estátuas, buffs das pontes e Sinner's Sacrifice. Em espanhol e para a urna, usa a voz do sistema. Os alertas de itens são só visuais.
 - **Envio das partidas**: lê o cache de downloads do Steam (`appcache/httpcache`), tira o número da partida e o salt dos
   endereços de replay e manda para a Deadlock API (`POST /v1/matches/salts`). Roda ao abrir o app, depois de cada
   partida e a cada 30 minutos.

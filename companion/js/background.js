@@ -166,17 +166,22 @@ function tickTimers() {
   const now = state.clockS;
   if (now == null || /street/i.test(state.mode?.game_mode ?? '')) return;
   const s = getSettings();
-  for (const tm of upcomingTimers(now, TIMER_WARN_S + 2)) {
+  // inclui o que acabou de nascer (left 0 a -4) para o aviso "disponível"
+  for (const tm of upcomingTimers(Math.max(0, now - 4), TIMER_WARN_S + 6)) {
     if (!tm.voice) continue;
-    const warnKey = tm.id + ':' + tm.at + ':warn', nowKey = tm.id + ':' + tm.at + ':now';
-    if (tm.left <= TIMER_WARN_S && tm.left > TIMER_WARN_S - 6 && !firedTimers.has(warnKey)) {
-      firedTimers.add(warnKey);
-      if (s.voiceTimers) speak(L3(`${tm.name()} em 30 segundos`, `${tm.name()} in 30 seconds`, `${tm.name()} en 30 segundos`));
-      emit('timer', { ...tm, kind: 'warn' });
-    }
-    if (tm.left <= 0 && tm.left > -5 && !firedTimers.has(nowKey)) {
-      firedTimers.add(nowKey);
-      emit('timer', { ...tm, kind: 'now' });
+    const left = tm.at - now;
+    for (const cue of TIMER_CUES) {
+      const key = tm.id + ':' + tm.at + ':' + cue.kind;
+      if (firedTimers.has(key) || left > cue.at || left <= cue.at - 5) continue;
+      firedTimers.add(key);
+      // ao entrar no meio da partida, não dispara avisos que já passaram
+      TIMER_CUES.filter(c => c.at > cue.at).forEach(c => firedTimers.add(tm.id + ':' + tm.at + ':' + c.kind));
+      if (s.voiceTimers && !playCue(tm, cue.kind)) {
+        const n = tm.name();
+        const text = { '30': L3(`${n} em 30 segundos`, `${n} in 30 seconds`, `${n} en 30 segundos`), '10': L3(`${n} em 10 segundos`, `${n} in 10 seconds`, `${n} en 10 segundos`), now: L3(`${n} disponível`, `${n} available`, `${n} disponible`) }[cue.kind];
+        if (cue.kind !== '10' || !tm.noClip) speak(text);
+      }
+      emit('timer', { ...tm, kind: cue.kind });
     }
   }
 }
@@ -274,7 +279,10 @@ window.pombo = {
   sync, runSync: () => runSync(accountIdFromSteam64(state.steamId), 'manual'),
   setTimersVisible(on) { setSettings({ timers: on }); if (state.inMatch) (on ? showTimers() : windowCall('timers', 'hide')); },
   setTimersOffset(px) { setSettings({ timersOffset: px }); if (state.inMatch && getSettings().timers) showTimers(); },
-  testVoice() { return speak(L3('Buffs das pontes em 30 segundos', 'Bridge buffs in 30 seconds', 'Buffs de los puentes en 30 segundos'), { force: true }); },
+  testVoice() {
+    const buffs = MAP_TIMERS.find(x => x.id === 'buffs');
+    return playCue(buffs, '30', { force: true }) || speak(L3('Buffs das pontes em 30 segundos', 'Bridge buffs in 30 seconds', 'Buffs de los puentes en 30 segundos'), { force: true });
+  },
 };
 sync.onChange = () => emit('sync');
 // envio das partidas: ao abrir o app e a cada 30 minutos

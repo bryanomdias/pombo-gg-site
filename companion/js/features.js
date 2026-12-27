@@ -20,15 +20,17 @@ const L3 = (pt, en, es) => [pt, en, es][POMBO_LANGS.indexOf(POMBO_LANG)] ?? pt;
  * first = primeiro nascimento; every = repete em intervalo fixo; respawn = volta X s depois de limpo
  * (isso depende de quando alguém limpa, então só mostramos como informação). */
 const MAP_TIMERS = [
-  { id: 'small',   first: 120, respawn: 85,  voice: false, name: () => L3('Acampamentos pequenos', 'Small camps', 'Campamentos pequeños') },
+  { id: 'small',   first: 120, respawn: 85,  voice: true, name: () => L3('Acampamentos pequenos', 'Small camps', 'Campamentos pequeños') },
   { id: 'crates',  first: 180, respawn: 180, voice: true,  name: () => L3('Caixas e estátuas', 'Crates and statues', 'Cajas y estatuas') },
-  { id: 'medium',  first: 300, respawn: 290, voice: false, name: () => L3('Acampamentos médios', 'Medium camps', 'Campamentos medianos') },
+  { id: 'medium',  first: 300, respawn: 290, voice: true,  name: () => L3('Acampamentos médios', 'Medium camps', 'Campamentos medianos') },
   { id: 'buffs',   first: 300, every: 300,   voice: true,  name: () => L3('Buffs das pontes', 'Bridge buffs', 'Buffs de los puentes') },
   { id: 'large',   first: 480, respawn: 335, voice: true,  name: () => L3('Acampamentos grandes', 'Large camps', 'Campamentos grandes') },
   { id: 'sinners', first: 480, respawn: 300, voice: true,  name: () => "Sinner's Sacrifice" },
-  { id: 'urn',     first: 600, every: 300,   voice: true,  approx: true, name: () => L3('Urna de almas', 'Soul Urn', 'Urna de almas') },
+  { id: 'urn',     first: 600, every: 300,   voice: true,  approx: true, noClip: true, name: () => L3('Urna de almas', 'Soul Urn', 'Urna de almas') },
 ];
 const TIMER_WARN_S = 30;
+// avisos falados: 30 s antes, 10 s antes e na hora
+const TIMER_CUES = [{ kind: '30', at: 30 }, { kind: '10', at: 10 }, { kind: 'now', at: 0 }];
 // próximos nascimentos a partir do tempo atual
 function upcomingTimers(now, horizon = 360) {
   const out = [];
@@ -93,6 +95,36 @@ function ding(volume) {
     g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
     o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.3);
   } catch { /* sem áudio */ }
+}
+/* áudios gravados do POMBO (PT e EN). Em espanhol, ou para a urna, que não tem áudio, usamos a voz do sistema. */
+const CLIP_LANGS = ['pt', 'en'];
+const clipQueue = [];
+let clipPlaying = false;
+function clipUrl(kind, id) {
+  if (!CLIP_LANGS.includes(POMBO_LANG)) return null;
+  const base = location.href.replace(/\/windows\/[^/]*$/, '');
+  return `${base}/audio/${POMBO_LANG}/${kind}/${id}.mp3`;
+}
+function playNextClip() {
+  if (clipPlaying || !clipQueue.length) return;
+  clipPlaying = true;
+  const { url, volume } = clipQueue.shift();
+  const a = new Audio(url);
+  a.volume = volume;
+  const done = () => { clipPlaying = false; setTimeout(playNextClip, 250); };
+  a.addEventListener('ended', done);
+  a.addEventListener('error', done);
+  a.play().catch(done);
+}
+// toca o aviso de um timer; devolve false se não houver áudio para ele
+function playCue(timer, kind, { force = false } = {}) {
+  const s = getSettings();
+  if (!force && !s.voice) return false;
+  const url = timer.noClip ? null : clipUrl(kind, timer.id);
+  if (!url) return false;
+  clipQueue.push({ url, volume: Math.max(0, Math.min(1, Number(s.volume) || 0.9)) });
+  playNextClip();
+  return true;
 }
 function speak(text, { force = false } = {}) {
   const s = getSettings();
