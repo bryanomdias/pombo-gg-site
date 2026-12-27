@@ -199,7 +199,7 @@ function render() {
   info.append(el('strong', '', heroName(me)));
   const stats = el('div', 'stats');
   const kda = el('span'); kda.innerHTML = '<b></b>'; kda.firstChild.textContent = `${me.kills ?? 0} / ${me.deaths ?? 0} / ${me.assist ?? me.assists ?? 0}`;
-  const souls = el('span'); souls.append(el('b', '', fmt(Number(me.souls) || 0)), ' ' + t('souls'));
+  const souls = el('span'); souls.append(el('b', '', fmt(Number(me.souls) || 0)), t('souls'));
   stats.append(kda, souls);
   info.append(stats);
   you.append(info);

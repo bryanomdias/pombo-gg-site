@@ -51,6 +51,7 @@ function renderMatches() {
   const accountId = accountIdFromSteam64(P.state.steamId);
   box.replaceChildren(...list.slice(0, 30).map(m => {
     const row = el('div', 'match');
+    if (m.result) row.dataset.res = m.result;
     const h = heroes.get(Number(m.hero_id));
     row.append(heroBadge(h, m.hero_name));
     const who = el('div', 'who');
