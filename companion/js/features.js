@@ -3,7 +3,7 @@
 
 /* ---------- configurações (compartilhadas entre as janelas pelo localStorage) ---------- */
 const SETTINGS_KEY = 'pombo.settings';
-const SETTINGS_DEFAULT = { voice: true, volume: 0.9, voiceTimers: true, voiceItems: true, timers: true, sync: true, steamPath: '' };
+const SETTINGS_DEFAULT = { voice: true, volume: 0.9, voiceTimers: true, timers: true, timersOffset: 0, sync: true, steamPath: '' };
 function getSettings() {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
 }

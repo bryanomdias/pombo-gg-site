@@ -96,7 +96,7 @@ function startMatch() {
   state.roster = {}; state.items = {}; state.outcome = null; state.clock = null; state.clockS = null;
   state.alerts = []; firedTimers.clear(); itemsPrimed = false;
   setTimeout(() => { itemsPrimed = true; }, 15000);   // ignora a carga inicial de itens ao entrar no meio da partida
-  if (getSettings().timers) windowCall('timers', 'show');
+  if (getSettings().timers) showTimers();
   state.startedAt = Date.now();
   state.finished = false;
   emit('match-start');
@@ -157,8 +157,6 @@ function checkEnemyItems(who, playerName, before, after) {
     const alert = { at: Date.now(), clock: state.clock, hero_id: Number(player.hero_id) || null, hero: heroLabel(player), item, tip: rule.tip() };
     state.alerts = [alert, ...state.alerts].slice(0, 12);
     emit('enemy-item', alert);
-    const s = getSettings();
-    if (s.voiceItems) speak(L3(`${alert.hero} comprou ${item.name}`, `${alert.hero} bought ${item.name}`, `${alert.hero} compró ${item.name}`));
   }
 }
 
@@ -220,13 +218,27 @@ async function toggleOverlay() {
     else windowCall('overlay', 'show');
   });
 }
+// a faixa de timers fica centralizada logo abaixo do placar do topo do Deadlock
+const TIMERS_W = 820;
+let gameSize = null;
+function placeTimers(win) {
+  if (!win || !gameSize?.w) return;
+  const left = Math.round((gameSize.w - TIMERS_W) / 2);
+  const top = Math.round(gameSize.h * 0.082) + (Number(getSettings().timersOffset) || 0);
+  overwolf.windows.changePosition(win.id, Math.max(0, left), Math.max(0, top));
+}
+async function showTimers() { placeTimers(await windowCall('timers', 'show')); }
 function openDesktop() { return windowCall('desktop', 'show'); }
 function quitApp() { windowCall('timers', 'close'); windowCall('overlay', 'close'); windowCall('desktop', 'close'); overwolf.windows.getCurrentWindow(r => overwolf.windows.close(r.window.id)); }
 
 /* ---------- detecção do jogo ---------- */
 const isDeadlock = info => info && Math.floor(Number(info.id) / 10) === POMBO.GAME_ID;
 function onGame(info) {
-  if (isDeadlock(info)) rememberGamePath(info);
+  if (isDeadlock(info)) {
+    rememberGamePath(info);
+    const w = info.logicalWidth || info.width, h = info.logicalHeight || info.height;
+    if (w && h) gameSize = { w, h };
+  }
   const running = !!(isDeadlock(info) && info.isRunning);
   if (running === state.gameRunning) return;
   state.gameRunning = running;
@@ -235,6 +247,10 @@ function onGame(info) {
   emit('state');
 }
 overwolf.games.onGameInfoUpdated.addListener(e => {
+  if (e?.resolutionChanged && isDeadlock(e.gameInfo)) {
+    gameSize = { w: e.gameInfo.logicalWidth || e.gameInfo.width, h: e.gameInfo.logicalHeight || e.gameInfo.height };
+    if (state.inMatch && getSettings().timers) showTimers();
+  }
   if (e?.gameInfo && (e.runningChanged || e.gameChanged)) onGame(e.gameInfo);
 });
 overwolf.settings.hotkeys.onPressed.addListener(e => { if (e.name === 'pombo_toggle') toggleOverlay(); });
@@ -256,7 +272,8 @@ window.pombo = {
   hideOverlay: () => windowCall('overlay', 'hide'),
   clearMatches() { state.saved = []; storeMatches(); emit('state'); },
   sync, runSync: () => runSync(accountIdFromSteam64(state.steamId), 'manual'),
-  setTimersVisible(on) { setSettings({ timers: on }); if (state.inMatch) windowCall('timers', on ? 'show' : 'hide'); },
+  setTimersVisible(on) { setSettings({ timers: on }); if (state.inMatch) (on ? showTimers() : windowCall('timers', 'hide')); },
+  setTimersOffset(px) { setSettings({ timersOffset: px }); if (state.inMatch && getSettings().timers) showTimers(); },
   testVoice() { return speak(L3('Buffs das pontes em 30 segundos', 'Bridge buffs in 30 seconds', 'Buffs de los puentes en 30 segundos'), { force: true }); },
 };
 sync.onChange = () => emit('sync');

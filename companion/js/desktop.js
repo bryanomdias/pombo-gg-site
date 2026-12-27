@@ -88,15 +88,18 @@ function renderAssist() {
   list.append(
     toggle(L3('Avisos falados', 'Spoken alerts', 'Avisos hablados'), 'voice'),
     toggle(L3('Nascimentos do mapa (30 s antes)', 'Map spawns (30 s before)', 'Apariciones del mapa (30 s antes)'), 'voiceTimers'),
-    toggle(L3('Compras importantes dos inimigos', 'Key enemy purchases', 'Compras importantes de los enemigos'), 'voiceItems'),
     toggle(L3('Mostrar os timers no jogo', 'Show timers in game', 'Mostrar los timers en el juego'), 'timers', on => P.setTimersVisible(on)));
   const vol = el('label', 'volume');
   const range = el('input'); range.type = 'range'; range.min = 0; range.max = 1; range.step = 0.05; range.value = s.volume;
   range.addEventListener('change', () => setSettings({ volume: Number(range.value) }));
   vol.append(el('span', '', L3('Volume', 'Volume', 'Volumen')), range);
+  const off = el('label', 'volume');
+  const offIn = el('input'); offIn.type = 'range'; offIn.min = -40; offIn.max = 160; offIn.step = 4; offIn.value = s.timersOffset ?? 0;
+  offIn.addEventListener('change', () => P.setTimersOffset(Number(offIn.value)));
+  off.append(el('span', '', L3('Distância do placar', 'Gap below scoreboard', 'Distancia del marcador')), offIn);
   const test = el('button', 'btn', L3('Testar voz', 'Test voice', 'Probar voz')); test.type = 'button';
   test.addEventListener('click', () => { if (!P.testVoice()) test.textContent = L3('Sem voz no sistema', 'No system voice', 'Sin voz en el sistema'); });
-  box.replaceChildren(list, vol, test);
+  box.replaceChildren(list, vol, off, test);
 }
 /* ---------- envio das partidas ---------- */
 function renderSync() {
