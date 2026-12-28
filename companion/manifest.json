@@ -4,7 +4,7 @@
   "meta": {
     "name": "POMBO.GG Companion",
     "author": "POMBO.GG",
-    "version": "0.7.0",
+    "version": "0.7.1",
     "minimum-overwolf-version": "0.270.0",
     "description": "Companion do POMBO.GG para Deadlock: builds contra o time inimigo e histórico das suas partidas.",
     "dock_button_title": "POMBO.GG",
@@ -159,7 +159,7 @@
         "in_game_only": true,
         "transparent": true,
         "clickthrough": false,
-        "resizable": true,
+        "resizable": false,
         "show_in_taskbar": false,
         "grab_keyboard_focus": false,
         "grab_focus_on_desktop": false,

@@ -253,7 +253,7 @@ async function placeOverlay(name) {
     if (!r) return;
     overwolf.windows.changeSize({ window_id: win.id, width: Math.round(r.width), height: Math.round(r.height), auto_dpi_resize: false }, () => {});
     overwolf.windows.changePosition(win.id, Math.max(0, Math.round(r.left)), Math.max(0, Math.round(r.top)));
-    setPassThrough(win.id, !editMode);
+    setPassThrough(win.id, true);   // alinhado sozinho: nunca recebe cliques
     return;
   }
   const sz = overlaySize(name);
@@ -264,9 +264,7 @@ async function placeOverlay(name) {
 }
 function minimapRect() {
   const W = gameSize?.w, H = gameSize?.h;
-  if (!W || !H) return null;
-  const r = getSettings().mapRect;
-  return r ? { left: r.x * W, top: r.y * H, width: r.w * W, height: r.h * H } : MINIMAP_DEFAULT(W, H);
+  return W && H ? minimapRectFor(W, H) : null;
 }
 function setPassThrough(id, on) {
   try {
@@ -294,10 +292,6 @@ function setEditMode(on) {
 // a janela arrastada informa onde parou; guardamos em fração da tela
 function saveOverlaySpot(name, left, top, width, height) {
   if (!gameSize?.w) return;
-  if (name === 'minimap') {
-    setSettings({ mapRect: { x: left / gameSize.w, y: top / gameSize.h, w: width / gameSize.w, h: height / gameSize.h } });
-    return;
-  }
   const pos = { x: Math.max(0, left) / gameSize.w, y: Math.max(0, top) / gameSize.h };
   if (name === 'timers') {
     const s = getSettings();

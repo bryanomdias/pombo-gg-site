@@ -1,14 +1,6 @@
-/* Timer em cima do minimapa */
+/* Só o número, em cima de cada ponte do minimapa */
 html, body { background:transparent; overflow:hidden; }
-.map { position:absolute; inset:0; }
-.ghost { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; pointer-events:none; }
-.edit-tag, .grip { display:none; }
-body.editing .map { outline:2px dashed #9fe2c5; outline-offset:-2px; background:#9fe2c50f; cursor:move; }
-body.editing .ghost { opacity:.45; }
-body.editing .edit-tag { display:block; position:absolute; left:8px; right:8px; bottom:8px; padding:6px 8px; border-radius:6px; background:#070909e6; color:var(--mint); font:700 11px/1.3 var(--font); text-align:center; }
-body.editing .grip { display:block; position:absolute; left:0; top:0; width:22px; height:22px; border-top:4px solid var(--mint); border-left:4px solid var(--mint); border-top-left-radius:6px; cursor:nwse-resize; }
-.buff { position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; gap:4px; padding:2px 6px 2px 4px; border-radius:6px; background:#050707e6; border:1px solid #f0c67466; box-shadow:0 2px 6px #000a; pointer-events:none; }
-.buff i { width:6px; height:6px; border-radius:50%; background:#f0c674; }
-.buff b { color:#fff; font:700 13px/1 var(--num); letter-spacing:.03em; font-variant-numeric:tabular-nums; }
-.buff[data-soon="true"] { border-color:var(--mint); background:#0a1813ee; }
-.buff[data-soon="true"] b { color:var(--mint); }
+.map { position:absolute; inset:0; pointer-events:none; }
+.buff { position:absolute; transform:translate(-50%,-50%); color:#fff; font:700 14px/1 var(--num); letter-spacing:.03em; font-variant-numeric:tabular-nums;
+  text-shadow:0 0 2px #000, 0 0 4px #000, 0 1px 3px #000; white-space:nowrap; }
+.buff[data-soon="true"] { color:var(--mint); }

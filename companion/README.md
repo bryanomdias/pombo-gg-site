@@ -2,7 +2,12 @@
 
 App do POMBO.GG para Deadlock, feito para o Overwolf (Native, HTML/JS, sem etapa de build).
 
-## O que faz nesta versão (0.7.0)
+## O que faz nesta versão (0.7.1)
+O timer dos buffs no minimapa se alinha sozinho: a posição sai do layout do HUD vanilla do Deadlock
+(mapa de 370x370 a 38 px da direita e ~59 px de baixo em 1080p, escalando pela tela e preso à área 16:9), sem calibrar.
+Só o número aparece, sem fundo nem contorno.
+
+### Antes (0.7.0)
 **Buffs das pontes no minimapa** (`windows/minimap.html`, `js/minimap.js`): janela transparente em cima do minimapa com a
 contagem em cima de cada ponte (posições de `entities.bridge_buffs` da Deadlock API, com reserva fixa). Começa numa
 estimativa (canto inferior direito, 36% da altura) e é alinhada no modo "Ajustar posições", com o mapa por transparência.
