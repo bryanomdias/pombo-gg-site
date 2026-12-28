@@ -104,7 +104,7 @@ function toast(record) {
 applyCopy();
 setupWindowChrome({ onClose: () => P.hideOverlay() });
 const placeBtn = document.getElementById('btn-place');
-const setPlaceLabel = () => { placeBtn.textContent = P.editMode ? L3('Concluir', 'Done', 'Terminar') : L3('Mover timers e alertas', 'Move timers & alerts', 'Mover timers y alertas'); placeBtn.dataset.on = String(!!P.editMode); };
+const setPlaceLabel = () => { placeBtn.textContent = P.editMode ? L3('Concluir', 'Done', 'Terminar') : L3('Ajustar posições', 'Adjust positions', 'Ajustar posiciones'); placeBtn.dataset.on = String(!!P.editMode); };
 placeBtn.addEventListener('click', () => { P.setEditMode(!P.editMode); setPlaceLabel(); });
 const settingsBtn = document.getElementById('btn-settings');
 settingsBtn.textContent = L3('Opções', 'Options', 'Opciones');

@@ -96,6 +96,7 @@ function pageTimers() {
   const screen = section(L3('Timers na tela', 'On-screen timers', 'Timers en pantalla'), toggleInput('timers', null, L3('Mostrar timers', 'Show timers', 'Mostrar timers')));
   screen.dataset.off = String(!S.timers);
   screen.append(positionPicker(TIMER_POSITIONS, S.timersPos, v => { setSettings({ timersPos: v }); rerender(); }, 't'));
+  screen.append(row(L3('Buffs das pontes no minimapa', 'Bridge buffs on the minimap', 'Buffs de los puentes en el minimapa'), toggleInput('mapTimers', null, L3('Buffs das pontes no minimapa', 'Bridge buffs on the minimap', 'Buffs de los puentes en el minimapa')), L3('Tempo em cima de cada ponte', 'Countdown on each bridge', 'Tiempo sobre cada puente')));
   if (P.state.gameRunning) screen.append(row(L3('Ajustar arrastando', 'Fine-tune by dragging', 'Ajustar arrastrando'), button(P.editMode ? L3('Concluir', 'Done', 'Terminar') : L3('Mover no jogo', 'Move in game', 'Mover en el juego'), P.editMode ? 'primary' : '', () => { P.setEditMode(!P.editMode); rerender(); })));
 
   const voice = section(L3('Avisos de voz', 'Voice alerts', 'Avisos de voz'), toggleInput('voice', null, L3('Avisos de voz', 'Voice alerts', 'Avisos de voz')));

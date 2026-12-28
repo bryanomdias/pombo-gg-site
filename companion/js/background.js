@@ -248,11 +248,25 @@ function overlaySpot(name, sz) {
 async function placeOverlay(name) {
   const win = await windowCall(name, 'show');
   if (!win) return;
+  if (name === 'minimap') {
+    const r = minimapRect();
+    if (!r) return;
+    overwolf.windows.changeSize({ window_id: win.id, width: Math.round(r.width), height: Math.round(r.height), auto_dpi_resize: false }, () => {});
+    overwolf.windows.changePosition(win.id, Math.max(0, Math.round(r.left)), Math.max(0, Math.round(r.top)));
+    setPassThrough(win.id, !editMode);
+    return;
+  }
   const sz = overlaySize(name);
   overwolf.windows.changeSize({ window_id: win.id, width: sz.w, height: sz.h, auto_dpi_resize: false }, () => {});
   const spot = overlaySpot(name, sz);
   if (spot) overwolf.windows.changePosition(win.id, Math.max(0, Math.round(spot.left)), Math.max(0, Math.round(spot.top)));
   setPassThrough(win.id, !editMode);
+}
+function minimapRect() {
+  const W = gameSize?.w, H = gameSize?.h;
+  if (!W || !H) return null;
+  const r = getSettings().mapRect;
+  return r ? { left: r.x * W, top: r.y * H, width: r.w * W, height: r.h * H } : MINIMAP_DEFAULT(W, H);
 }
 function setPassThrough(id, on) {
   try {
@@ -270,6 +284,7 @@ function refreshOverlays() {
   const live = state.gameRunning && (state.inMatch || editMode);
   if (live && s.timers && !isStreetBrawl()) placeOverlay('timers'); else windowCall('timers', 'hide');
   if (live && s.alerts) placeOverlay('alerts'); else windowCall('alerts', 'hide');
+  if (live && s.mapTimers && !isStreetBrawl()) placeOverlay('minimap'); else windowCall('minimap', 'hide');
 }
 function setEditMode(on) {
   editMode = !!on;
@@ -277,8 +292,12 @@ function setEditMode(on) {
   refreshOverlays();
 }
 // a janela arrastada informa onde parou; guardamos em fração da tela
-function saveOverlaySpot(name, left, top) {
+function saveOverlaySpot(name, left, top, width, height) {
   if (!gameSize?.w) return;
+  if (name === 'minimap') {
+    setSettings({ mapRect: { x: left / gameSize.w, y: top / gameSize.h, w: width / gameSize.w, h: height / gameSize.h } });
+    return;
+  }
   const pos = { x: Math.max(0, left) / gameSize.w, y: Math.max(0, top) / gameSize.h };
   if (name === 'timers') {
     const s = getSettings();
@@ -289,7 +308,7 @@ function saveOverlaySpot(name, left, top) {
 }
 function openDesktop() { return windowCall('desktop', 'show'); }
 function quitApp() {
-  for (const w of ['timers', 'alerts', 'overlay', 'desktop']) windowCall(w, 'close');
+  for (const w of ['timers', 'alerts', 'minimap', 'overlay', 'desktop']) windowCall(w, 'close');
   overwolf.windows.getCurrentWindow(r => overwolf.windows.close(r.window.id));
 }
 
@@ -307,7 +326,7 @@ function onGame(info) {
   if (running) { gepTries = 0; setFeatures(); }
   else {
     state.gep = 'idle'; state.inMatch = false; editMode = false;
-    for (const w of ['overlay', 'timers', 'alerts']) windowCall(w, 'close');
+    for (const w of ['overlay', 'timers', 'alerts', 'minimap']) windowCall(w, 'close');
     setTimeout(() => runSync(accountIdFromSteam64(state.steamId), 'closed'), 30e3);
   }
   emit('state');

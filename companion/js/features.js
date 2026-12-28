@@ -6,6 +6,7 @@ const SETTINGS_KEY = 'pombo.settings';
 const SETTINGS_DEFAULT = {
   voice: true, volume: 0.9, voiceTimers: true, cues: {},          // avisos de voz
   timers: true, timersPos: 'minimap', timersCustom: null,          // faixa de timers no jogo
+  mapTimers: true, mapRect: null,                                  // timer dos buffs em cima do minimapa
   alerts: true, alertsPos: 'left', alertsCustom: null, alertItems: {}, // compras dos inimigos
   buildAssistant: true, counterItems: true, autoPanel: false,      // painel Alt+P
   sync: true, steamPath: '',                                       // envio das partidas
@@ -29,6 +30,10 @@ function onSettings(fn) {
  * Valores em fração da tela do jogo, para funcionar em qualquer resolução.
  * O minimapa do Deadlock fica no canto inferior direito e ocupa cerca de um terço da altura;
  * o placar fica no topo, no centro; o lado esquerdo, no meio da tela, fica livre. */
+/* minimapa: estimativa de onde ele fica (canto inferior direito, ~36% da altura); a pessoa ajusta no modo mover.
+ * Buffs das pontes em coordenadas do mapa (0–1), da referência de mapa do POMBO.GG (entities.bridge_buffs). */
+const MINIMAP_DEFAULT = (W, H) => { const side = H * 0.36; return { left: W - side - H * 0.012, top: H - side - H * 0.012, width: side, height: side }; };
+const BRIDGE_BUFFS = [{ x: 0.317, y: 0.494 }, { x: 0.683, y: 0.506 }];
 const OVERLAY_SIZES = {
   timers: { v: { w: 236, h: 176 }, h: { w: 600, h: 60 } },
   alerts: { w: 320, h: 230 },

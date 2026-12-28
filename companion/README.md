@@ -2,7 +2,12 @@
 
 App do POMBO.GG para Deadlock, feito para o Overwolf (Native, HTML/JS, sem etapa de build).
 
-## O que faz nesta versão (0.6.0)
+## O que faz nesta versão (0.7.0)
+**Buffs das pontes no minimapa** (`windows/minimap.html`, `js/minimap.js`): janela transparente em cima do minimapa com a
+contagem em cima de cada ponte (posições de `entities.bridge_buffs` da Deadlock API, com reserva fixa). Começa numa
+estimativa (canto inferior direito, 36% da altura) e é alinhada no modo "Ajustar posições", com o mapa por transparência.
+
+### Antes (0.6.0)
 **Janela do desktop**: Visão geral (4 blocos liga/desliga), Timers e voz (posição com miniatura da tela + tabela de avisos),
 Alertas (posição + itens em chips) e Configurações. **Anúncios**: contêiner Overwolf 400x600 à direita (`js/ads.js`,
 containerId `pombo_companion_400x600_dt_right`); só aparece depois que o Overwolf liberar anúncios para o app.
