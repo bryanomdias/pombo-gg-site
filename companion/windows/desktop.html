@@ -17,13 +17,21 @@
     <button class="win-btn close" type="button" data-action="close" data-icon="close" data-t-title="close"></button>
   </header>
   <div class="layout">
-    <nav class="side" id="nav" aria-label="Companion"></nav>
+    <nav class="side" aria-label="Companion">
+      <div class="nav" id="nav"></div>
+      <div class="me-card" id="me"></div>
+    </nav>
     <main id="page" tabindex="-1"></main>
+    <!-- espaço reservado para anúncios do Overwolf (400x600, à direita, colado ao conteúdo) -->
+    <aside class="ad-rail" aria-label="Publicidade">
+      <div class="ad-slot" id="ad-400x600"></div>
+    </aside>
   </div>
 </div>
 <script src="../js/shared.js"></script>
 <script src="../js/features.js"></script>
 <script src="../js/window.js"></script>
+<script src="../js/ads.js"></script>
 <script src="../js/desktop.js"></script>
 </body>
 </html>

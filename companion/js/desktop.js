@@ -1,279 +1,207 @@
-/* Janela do desktop: menu lateral com Início, Timers e voz, Itens, Partidas e Configurações. */
+/* Janela do desktop: Visão geral, Timers e voz, Alertas e Configurações, com espaço para anúncio à direita. */
 'use strict';
 const P = main();
 let heroes = new Map(), profile = null, page = localStorage.getItem('pombo.page') || 'home';
+let hotkeyText = 'Alt+P', appVersion = '';
 
 const ICON = {
-  home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+  home: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   timers: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M10 3h4"/>',
-  items: '<path d="M5 8l7-4 7 4v8l-7 4-7-4z"/><path d="M5 8l7 4 7-4M12 12v8"/>',
-  matches: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  voice: '<path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/>',
+  alerts: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+  build: '<path d="M5 8l7-4 7 4v8l-7 4-7-4z"/><path d="M5 8l7 4 7-4M12 12v8"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/>',
   ext: '<path d="M14 5h5v5M19 5l-8 8M10 5H5v14h14v-5"/>',
+  arrow: '<path d="M9 6l6 6-6 6"/>',
 };
 const svg = (name, cls = 'ico') => { const s = el('span', cls); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`; return s; };
 const PAGES = [
-  { id: 'home', icon: 'home', label: () => L3('Início', 'Home', 'Inicio') },
+  { id: 'home', icon: 'home', label: () => L3('Visão geral', 'Overview', 'Resumen') },
   { id: 'timers', icon: 'timers', label: () => L3('Timers e voz', 'Timers & voice', 'Timers y voz') },
-  { id: 'items', icon: 'items', label: () => L3('Itens', 'Items', 'Objetos') },
-  { id: 'matches', icon: 'matches', label: () => L3('Partidas', 'Matches', 'Partidas') },
+  { id: 'alerts', icon: 'alerts', label: () => L3('Alertas', 'Alerts', 'Alertas') },
   { id: 'settings', icon: 'settings', label: () => L3('Configurações', 'Settings', 'Configuración') },
 ];
+const rerender = () => renderPage();
+function go(id) { page = id; localStorage.setItem('pombo.page', id); renderNav(); renderPage(true); }
 
-/* ---------- peças reutilizáveis ---------- */
-function card(title, desc) {
-  const c = el('section', 'card');
-  if (title) { const h = el('div', 'card-head'); h.append(el('h2', '', title)); if (desc) h.append(el('p', '', desc)); c.append(h); }
+/* ---------- peças ---------- */
+function section(title, extra) {
+  const c = el('section', 'block');
+  if (title) { const h = el('div', 'block-head'); h.append(el('h2', '', title)); if (extra) h.append(extra); c.append(h); }
   return c;
 }
-// linha de opção: título, explicação e um interruptor
-function switchRow(title, desc, key, { onChange, disabled } = {}) {
-  const row = el('label', 'opt');
-  const text = el('span', 'opt-text');
-  text.append(el('strong', '', title));
-  if (desc) text.append(el('span', '', desc));
-  const input = el('input', 'switch'); input.type = 'checkbox'; input.checked = !!getSettings()[key]; input.disabled = !!disabled;
-  input.setAttribute('role', 'switch');
-  input.addEventListener('change', () => { setSettings({ [key]: input.checked }); onChange?.(input.checked); });
-  row.append(text, input);
-  return row;
+function toggleInput(key, onChange, label) {
+  const input = el('input', 'switch'); input.type = 'checkbox'; input.checked = !!getSettings()[key];
+  input.setAttribute('role', 'switch'); input.setAttribute('aria-label', label);
+  input.addEventListener('click', e => e.stopPropagation());
+  input.addEventListener('change', () => { setSettings({ [key]: input.checked }); onChange?.(input.checked); rerender(); });
+  return input;
 }
-// escolha entre poucas opções, em botões lado a lado
-function segmented(options, value, onPick, label) {
-  const g = el('div', 'seg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', label);
-  for (const [v, text] of options) {
-    const b = el('button', '', text); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(v === value));
-    b.addEventListener('click', () => onPick(v));
-    g.append(b);
-  }
-  return g;
+function row(title, control, sub) {
+  const r = el('div', 'row');
+  const t = el('div', 'row-text'); t.append(el('strong', '', title)); if (sub) t.append(el('span', '', sub));
+  r.append(t, control);
+  return r;
 }
 function button(text, cls, onClick) { const b = el('button', 'btn ' + (cls || ''), text); b.type = 'button'; b.addEventListener('click', onClick); return b; }
-function chip(on, warn, text) { const c = el('span', 'chip'); c.dataset.on = String(!!on); c.dataset.warn = String(!!warn); c.append(el('i'), text); return c; }
-function rerender() { renderPage(); }
 
-/* ---------- Início ---------- */
+// escolha de posição com uma miniatura da tela do jogo
+function positionPicker(table, current, onPick, kind) {
+  const wrap = el('div', 'pos-grid'); wrap.setAttribute('role', 'radiogroup');
+  const entries = Object.entries(table).map(([k, v]) => [k, v.label()]);
+  if (current === 'custom') entries.push(['custom', L3('Arrastado', 'Dragged', 'Arrastrado')]);
+  for (const [k, label] of entries) {
+    const b = el('button', 'pos'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === current));
+    const screen = el('span', 'mini-screen');
+    screen.append(el('i', 'm-score'), el('i', 'm-map'), el('i', 'm-spot ' + kind + '-' + k));
+    b.append(screen, el('span', 'pos-label', label));
+    b.addEventListener('click', () => onPick(k));
+    wrap.append(b);
+  }
+  return wrap;
+}
+
+/* ---------- Visão geral: os quatro recursos em blocos ---------- */
+function tile(icon, title, status, key, target) {
+  const on = !!getSettings()[key];
+  const t = el('div', 'tile'); t.dataset.on = String(on);
+  if (target) { t.tabIndex = 0; t.setAttribute('role', 'button'); t.addEventListener('click', () => go(target)); t.addEventListener('keydown', e => { if (e.key === 'Enter') go(target); }); }
+  const top = el('div', 'tile-top');
+  top.append(svg(icon, 'tile-ico'), toggleInput(key, null, title));
+  t.append(top, el('strong', '', title), el('span', '', on ? status : L3('Desligado', 'Off', 'Apagado')));
+  return t;
+}
 function pageHome() {
+  const S = getSettings();
+  const voiced = MAP_TIMERS.filter(tm => TIMER_CUES.some(c => cueEnabled(tm.id, c.kind))).length;
+  const watched = ALERT_ITEMS.filter(a => (S.alertItems ?? {})[a.id] !== false).length;
+  const grid = el('div', 'tiles');
+  grid.append(
+    tile('timers', 'Timers', TIMER_POSITIONS[S.timersPos]?.label() ?? L3('Posição arrastada', 'Dragged position', 'Posición arrastrada'), 'timers', 'timers'),
+    tile('voice', L3('Voz', 'Voice', 'Voz'), L3(`${voiced} timers com aviso`, `${voiced} timers announced`, `${voiced} timers con aviso`), 'voice', 'timers'),
+    tile('alerts', L3('Compras inimigas', 'Enemy buys', 'Compras enemigas'), L3(`${watched} itens vigiados`, `${watched} items watched`, `${watched} objetos vigilados`), 'alerts', 'alerts'),
+    tile('build', 'Build Assistant', L3('Itens contra a maior ameaça', 'Items vs the biggest threat', 'Objetos contra la mayor amenaza'), 'buildAssistant', null));
   const s = P.state;
-  const out = [];
-  const hero = el('section', 'hero');
-  hero.append(el('h1', '', s.gameRunning ? (s.inMatch ? L3('Em partida', 'In a match', 'En partida') : L3('Pronto', 'Ready', 'Listo')) : L3('Abra o Deadlock', 'Open Deadlock', 'Abre Deadlock')));
-  const chips = el('div', 'chips');
-  chips.append(chip(s.gameRunning, false, 'Deadlock'));
-  if (s.gameRunning) chips.append(chip(s.gep === 'ok', s.gep === 'down', L3('Eventos do jogo', 'Game events', 'Eventos del juego')));
-  const st = P.sync.status;
-  chips.append(chip(st.state === 'ok', st.state === 'error' || st.state === 'nosteam', L3(`${fmt(st.sent || 0)} partidas enviadas`, `${fmt(st.sent || 0)} matches sent`, `${fmt(st.sent || 0)} partidas enviadas`)));
-  hero.append(chips);
-  out.push(hero);
-  const grid = el('div', 'grid-2');
-  const live = card(L3('Na partida', 'In match', 'En partida'));
-  live.append(
-    switchRow(L3('Timers', 'Timers', 'Timers'), null, 'timers'),
-    switchRow(L3('Voz', 'Voice', 'Voz'), null, 'voice'),
-    switchRow(L3('Compras dos inimigos', 'Enemy purchases', 'Compras enemigas'), null, 'alerts'),
-    switchRow('Build Assistant', null, 'buildAssistant'));
-  const acc = card(L3('Conta', 'Account', 'Cuenta'));
-  accountInto(acc);
-  grid.append(live, acc);
-  out.push(grid);
-  const last = s.saved[0];
-  if (last) { const c = card(L3('Última partida', 'Last match', 'Última partida')); c.append(matchRow(last)); out.push(c); }
-  out.push(el('p', 'hint', L3('No jogo: Alt+P abre o painel.', 'In game: Alt+P opens the panel.', 'En el juego: Alt+P abre el panel.')));
-  return out;
-}
-async function loadProfile(accountId) {
-  try {
-    const list = await apiJson('/players/steam?account_ids=' + accountId, { ttl: 24 * 3600e3 });
-    profile = Array.isArray(list) ? list[0] ?? null : null;
-    if (profile) rerender();
-  } catch { /* sem perfil */ }
-}
-function accountInto(c) {
-  const accountId = accountIdFromSteam64(P.state.steamId);
-  if (!accountId) { c.append(el('p', 'muted', L3('Abra o Deadlock uma vez.', 'Open Deadlock once.', 'Abre Deadlock una vez.'))); return; }
-  if (profile === null) { profile = false; loadProfile(accountId); }
-  const head = el('div', 'account');
-  head.append(img([profile?.avatarfull, profile?.avatarmedium, profile?.avatar], 'avatar'));
-  const who = el('div');
-  who.append(el('strong', '', profile?.personaname || 'Steam ' + accountId), el('span', '', 'ID ' + accountId));
-  head.append(who);
-  const actions = el('div', 'actions');
-  actions.append(button(L3('Meu Tracker', 'My Tracker', 'Mi Tracker'), 'primary', () => openExternal(POMBO.SITE + '/#tracker/' + accountId)));
-  c.append(head, actions);
+  const status = el('div', 'status');
+  const dot = el('i'); dot.dataset.on = String(s.gameRunning && s.gep !== 'down');
+  status.append(dot, el('span', '', s.gameRunning ? (s.gep === 'down' ? L3('Eventos do jogo fora do ar', 'Game events are down', 'Eventos del juego caídos') : L3('Conectado ao Deadlock', 'Connected to Deadlock', 'Conectado a Deadlock')) : L3('Esperando o Deadlock', 'Waiting for Deadlock', 'Esperando Deadlock')));
+  const key = el('span', 'key'); key.append(L3('Painel no jogo ', 'In-game panel ', 'Panel en el juego '), el('kbd', '', hotkeyText));
+  const foot = el('div', 'home-foot'); foot.append(status, key);
+  return [grid, foot];
 }
 
 /* ---------- Timers e voz ---------- */
 function pageTimers() {
   const S = getSettings();
-  const out = [];
-  const screen = card(L3('Na tela', 'On screen', 'En pantalla'));
-  screen.append(switchRow(L3('Mostrar timers', 'Show timers', 'Mostrar timers'), null, 'timers', { onChange: rerender }));
-  const opts = Object.entries(TIMER_POSITIONS).map(([k, v]) => [k, v.label()]);
-  if (S.timersPos === 'custom') opts.push(['custom', L3('Personalizado', 'Custom', 'Personalizado')]);
-  screen.append(fieldRow(L3('Posição', 'Position', 'Posición'), null, segmented(opts, S.timersPos, v => { setSettings({ timersPos: v }); rerender(); }, L3('Posição dos timers', 'Timer position', 'Posición de los timers'))));
-  if (P.state.gameRunning) screen.append(fieldRow(L3('Arrastar no jogo', 'Drag in game', 'Arrastrar en el juego'), null, button(P.editMode ? L3('Concluir', 'Done', 'Terminar') : L3('Mover', 'Move', 'Mover'), P.editMode ? 'primary' : 'ghost', () => { P.setEditMode(!P.editMode); rerender(); })));
-  out.push(screen);
+  const screen = section(L3('Timers na tela', 'On-screen timers', 'Timers en pantalla'), toggleInput('timers', null, L3('Mostrar timers', 'Show timers', 'Mostrar timers')));
+  screen.dataset.off = String(!S.timers);
+  screen.append(positionPicker(TIMER_POSITIONS, S.timersPos, v => { setSettings({ timersPos: v }); rerender(); }, 't'));
+  if (P.state.gameRunning) screen.append(row(L3('Ajustar arrastando', 'Fine-tune by dragging', 'Ajustar arrastrando'), button(P.editMode ? L3('Concluir', 'Done', 'Terminar') : L3('Mover no jogo', 'Move in game', 'Mover en el juego'), P.editMode ? 'primary' : '', () => { P.setEditMode(!P.editMode); rerender(); })));
 
-  const voice = card(L3('Voz', 'Voice', 'Voz'));
-  voice.append(switchRow(L3('Avisos de voz', 'Voice alerts', 'Avisos de voz'), null, 'voice', { onChange: rerender }));
-  const table = el('table', 'cues');
-  const head = el('tr');
-  head.append(el('th', '', ''), ...['30 s', '10 s', L3('Na hora', 'On spawn', 'Al aparecer')].map(x => el('th', 'c', x)));
-  const thead = el('thead'); thead.append(head);
-  const tbody = el('tbody');
+  const voice = section(L3('Avisos de voz', 'Voice alerts', 'Avisos de voz'), toggleInput('voice', null, L3('Avisos de voz', 'Voice alerts', 'Avisos de voz')));
+  voice.dataset.off = String(!S.voice);
+  const table = el('div', 'cue-table');
+  const head = el('div', 'cue-row head');
+  head.append(el('span'), ...['30s', '10s', L3('Na hora', 'Spawn', 'Aparece')].map(x => el('span', 'c', x)));
+  table.append(head);
   for (const tm of MAP_TIMERS) {
-    const tr = el('tr');
-    const name = el('td', 'name', tm.name());
-    name.title = fmtClock(tm.first) + (tm.every ? ' · ' + fmtClock(tm.every) : '');
-    tr.append(name);
+    const r = el('div', 'cue-row');
+    const name = el('span', 'name'); name.append(el('i', 'dot-' + tm.id), tm.name());
+    r.append(name);
     for (const cue of TIMER_CUES) {
-      const td = el('td', 'c');
-      const cb = el('input', 'check'); cb.type = 'checkbox'; cb.checked = cueEnabled(tm.id, cue.kind);
-      cb.setAttribute('aria-label', tm.name() + ' · ' + ({ '30': '30 s', '10': '10 s', now: L3('na hora', 'on spawn', 'al aparecer') })[cue.kind]);
-      cb.disabled = !S.voice;
-      cb.addEventListener('change', () => setCue(tm.id, cue.kind, cb.checked));
-      td.append(cb); tr.append(td);
+      const b = el('button', 'cue'); b.type = 'button';
+      const on = cueEnabled(tm.id, cue.kind);
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', tm.name() + ' ' + cue.kind);
+      b.disabled = !S.voice;
+      b.addEventListener('click', () => { setCue(tm.id, cue.kind, !on); rerender(); });
+      r.append(b);
     }
-    tbody.append(tr);
+    table.append(r);
   }
-  table.append(thead, tbody);
   const vol = el('label', 'range');
   const r = el('input'); r.type = 'range'; r.min = 0; r.max = 1; r.step = 0.05; r.value = S.volume; r.disabled = !S.voice;
   r.addEventListener('change', () => setSettings({ volume: Number(r.value) }));
-  vol.append(el('span', '', L3('Volume', 'Volume', 'Volumen')), r);
-  const row = el('div', 'row-end'); row.append(vol, button(L3('Ouvir', 'Play', 'Escuchar'), 'ghost', () => P.testVoice()));
-  voice.append(table, row);
-  out.push(voice);
-  return out;
+  vol.append(svg('voice'), r);
+  const foot = el('div', 'vol-row'); foot.append(vol, button(L3('Ouvir', 'Play', 'Escuchar'), '', () => P.testVoice()));
+  voice.append(table, foot);
+  return [screen, voice];
 }
 
-/* ---------- Itens ---------- */
-function pageItems() {
+/* ---------- Alertas ---------- */
+function pageAlerts() {
   const S = getSettings();
-  const out = [];
-  const panel = card(L3('Painel Alt+P', 'Alt+P panel', 'Panel Alt+P'));
-  panel.append(
-    switchRow('Build Assistant', L3('Itens contra quem está forte do outro lado', 'Items against the biggest enemy threat', 'Objetos contra la mayor amenaza'), 'buildAssistant'),
-    switchRow(L3('Abrir no início da partida', 'Open when the match starts', 'Abrir al empezar la partida'), null, 'autoPanel'));
-  out.push(panel);
-
-  const alerts = card(L3('Compras dos inimigos', 'Enemy purchases', 'Compras enemigas'));
-  alerts.append(switchRow(L3('Mostrar alertas', 'Show alerts', 'Mostrar alertas'), null, 'alerts', { onChange: rerender }));
-  const opts = Object.entries(ALERT_POSITIONS).map(([k, v]) => [k, v.label()]);
-  if (S.alertsPos === 'custom') opts.push(['custom', L3('Personalizado', 'Custom', 'Personalizado')]);
-  alerts.append(fieldRow(L3('Posição', 'Position', 'Posición'), null, segmented(opts, S.alertsPos, v => { setSettings({ alertsPos: v }); rerender(); }, L3('Posição dos alertas', 'Alert position', 'Posición de las alertas'))));
-  const grid = el('div', 'item-checks');
+  const pos = section(L3('Compras inimigas', 'Enemy buys', 'Compras enemigas'), toggleInput('alerts', null, L3('Mostrar alertas', 'Show alerts', 'Mostrar alertas')));
+  pos.dataset.off = String(!S.alerts);
+  pos.append(positionPicker(ALERT_POSITIONS, S.alertsPos, v => { setSettings({ alertsPos: v }); rerender(); }, 'a'));
+  const list = section(L3('Avisar quando comprarem', 'Alert when they buy', 'Avisar cuando compren'));
+  list.dataset.off = String(!S.alerts);
+  const chips = el('div', 'chips');
   const off = S.alertItems ?? {};
-  for (const r of ALERT_ITEMS) {
-    const row = el('label', 'item-check');
-    row.title = r.tip();
-    const cb = el('input', 'check'); cb.type = 'checkbox'; cb.checked = off[r.id] !== false; cb.disabled = !S.alerts;
-    cb.addEventListener('change', () => setSettings({ alertItems: { ...(getSettings().alertItems ?? {}), [r.id]: cb.checked } }));
-    row.append(cb, el('span', '', r.name));
-    grid.append(row);
+  for (const a of ALERT_ITEMS) {
+    const b = el('button', 'item-chip', a.name); b.type = 'button';
+    b.title = a.tip();
+    b.setAttribute('aria-pressed', String(off[a.id] !== false));
+    b.disabled = !S.alerts;
+    b.addEventListener('click', () => { setSettings({ alertItems: { ...(getSettings().alertItems ?? {}), [a.id]: off[a.id] === false } }); rerender(); });
+    chips.append(b);
   }
-  alerts.append(grid);
-  out.push(alerts);
-  return out;
-}
-
-/* ---------- Partidas ---------- */
-function matchRow(m) {
-  const row = el('div', 'match');
-  if (m.result) row.dataset.res = m.result;
-  const h = heroes.get(Number(m.hero_id));
-  row.append(heroBadge(h, m.hero_name));
-  const who = el('div', 'who');
-  const when = new Date(m.ended_at).toLocaleString(POMBO_LOCALE, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-  who.append(el('strong', '', h?.name ?? m.hero_name ?? '—'), el('span', '', [modeLabel(m.mode), when].filter(Boolean).join(' · ')));
-  const kda = el('div', 'kda');
-  if (m.kills != null) kda.append(el('b', 'num', `${m.kills} / ${m.deaths} / ${m.assists}`));
-  const res = el('div', 'res');
-  res.append(el('strong', m.result === 'win' ? 'result-win' : m.result === 'loss' ? 'result-loss' : 'muted', m.result === 'win' ? t('win') : m.result === 'loss' ? t('loss') : '—'));
-  if (m.match_id) {
-    const accountId = accountIdFromSteam64(P.state.steamId);
-    const a = el('button', 'link', L3('Detalhes', 'Details', 'Detalles')); a.type = 'button';
-    a.addEventListener('click', () => openExternal(POMBO.SITE + '/#partida/' + m.match_id + (accountId ? '?de=' + accountId : '')));
-    res.append(a);
-  }
-  row.append(who, kda, res);
-  return row;
-}
-function pageMatches() {
-  const out = [];
-  const st = P.sync.status;
-  const up = card(L3('Envio para o POMBO.GG', 'Upload to POMBO.GG', 'Envío a POMBO.GG'));
-  const label = {
-    idle: L3('Aguardando', 'Waiting', 'Esperando'),
-    scanning: L3('Enviando…', 'Uploading…', 'Enviando…'),
-    ok: L3(`${fmt(st.sent || 0)} enviadas`, `${fmt(st.sent || 0)} sent`, `${fmt(st.sent || 0)} enviadas`),
-    nosteam: L3('Steam não encontrado', 'Steam not found', 'Steam no encontrado'),
-    error: L3('Sem resposta, tentamos de novo', 'No response, retrying', 'Sin respuesta, reintentamos'),
-  }[st.state] ?? '';
-  const status = el('div', 'sync-status');
-  status.append(chip(st.state === 'ok', st.state === 'error' || st.state === 'nosteam', label));
-  const now = button(L3('Enviar agora', 'Upload now', 'Enviar ahora'), 'primary', () => P.runSync()); now.disabled = st.state === 'scanning';
-  status.append(now);
-  up.append(status, switchRow(L3('Automático', 'Automatic', 'Automático'), null, 'sync'));
-  out.push(up);
-  const list = card(L3('Histórico', 'History', 'Historial'));
-  const saved = P.state.saved;
-  if (!saved.length) list.append(el('p', 'empty', L3('Nenhuma partida ainda.', 'No matches yet.', 'Aún no hay partidas.')));
-  else { const box = el('div', 'matches'); box.append(...saved.slice(0, 40).map(matchRow)); list.append(box); }
-  out.push(list);
-  return out;
+  list.append(chips);
+  return [pos, list];
 }
 
 /* ---------- Configurações ---------- */
 function pageSettings() {
-  const S = getSettings(), st = P.sync.status;
-  const out = [];
-  const general = card(null);
+  const block = section(null);
   const lang = el('select'); lang.setAttribute('aria-label', L3('Idioma', 'Language', 'Idioma'));
   for (const [v, n] of [['pt', 'Português (Brasil)'], ['en', 'English'], ['es', 'Español']]) { const o = el('option', '', n); o.value = v; lang.append(o); }
   lang.value = POMBO_LANG;
   lang.addEventListener('change', () => { localStorage.setItem('pombo.lang', lang.value); location.reload(); });
-  general.append(fieldRow(L3('Idioma', 'Language', 'Idioma'), null, lang));
-  general.append(fieldRow(L3('Atalho do painel', 'Panel hotkey', 'Atajo del panel'), L3('Troque em Overwolf → Atalhos', 'Change in Overwolf → Hotkeys', 'Cámbialo en Overwolf → Atajos'), el('kbd', '', hotkeyText)));
-  const path = el('input', 'text'); path.type = 'text'; path.value = S.steamPath || st.steamPath || ''; path.placeholder = 'C:/Program Files (x86)/Steam';
-  path.addEventListener('change', () => setSettings({ steamPath: path.value.trim() }));
-  general.append(fieldRow(L3('Pasta do Steam', 'Steam folder', 'Carpeta de Steam'), null, path));
-  out.push(general);
-  const about = el('p', 'hint', L3('Usa só os eventos oficiais do Overwolf. Não lê a memória do jogo.', 'Only uses official Overwolf events. Never reads game memory.', 'Solo usa los eventos oficiales de Overwolf. No lee la memoria del juego.') + (appVersion ? ' · v' + appVersion : ''));
-  out.push(about);
-  return out;
+  block.append(row(L3('Idioma', 'Language', 'Idioma'), lang),
+    row(L3('Atalho do painel', 'Panel hotkey', 'Atajo del panel'), el('kbd', '', hotkeyText), L3('Mude em Overwolf → Atalhos', 'Change in Overwolf → Hotkeys', 'Cámbialo en Overwolf → Atajos')),
+    row(L3('Abrir o painel no início da partida', 'Open the panel when a match starts', 'Abrir el panel al empezar'), toggleInput('autoPanel', null, L3('Abrir o painel no início da partida', 'Open the panel when a match starts', 'Abrir el panel al empezar'))));
+  const about = el('p', 'about', L3('Usa só os eventos oficiais do Overwolf. Não lê a memória do jogo.', 'Only uses official Overwolf events. Never reads game memory.', 'Solo usa eventos oficiales de Overwolf. No lee la memoria del juego.') + (appVersion ? '  ·  v' + appVersion : ''));
+  return [block, about];
 }
-function fieldRow(title, desc, control) {
-  const row = el('div', 'opt');
-  const text = el('span', 'opt-text'); text.append(el('strong', '', title)); if (desc) text.append(el('span', '', desc));
-  row.append(text, control);
-  return row;
+
+/* ---------- conta (no rodapé do menu) ---------- */
+async function loadProfile(accountId) {
+  try {
+    const list = await apiJson('/players/steam?account_ids=' + accountId, { ttl: 24 * 3600e3 });
+    profile = Array.isArray(list) ? list[0] ?? null : null;
+    if (profile) renderMe();
+  } catch { /* sem perfil */ }
+}
+function renderMe() {
+  const box = document.getElementById('me');
+  const accountId = accountIdFromSteam64(P.state.steamId);
+  if (!accountId) { box.replaceChildren(); return; }
+  if (profile === null) { profile = false; loadProfile(accountId); }
+  const b = el('button', 'me-btn'); b.type = 'button'; b.title = L3('Abrir meu Tracker no POMBO.GG', 'Open my Tracker on POMBO.GG', 'Abrir mi Tracker en POMBO.GG');
+  b.append(img([profile?.avatarmedium, profile?.avatar], 'avatar'));
+  const who = el('span', 'who'); who.append(el('strong', '', profile?.personaname || 'Steam'), el('span', '', 'Tracker'));
+  b.append(who, svg('ext'));
+  b.addEventListener('click', () => openExternal(POMBO.SITE + '/#tracker/' + accountId));
+  box.replaceChildren(b);
 }
 
 /* ---------- navegação ---------- */
-let hotkeyText = 'Alt+P', appVersion = '';
 function renderNav() {
-  const nav = document.getElementById('nav');
-  nav.replaceChildren(...PAGES.map(p => {
+  document.getElementById('nav').replaceChildren(...PAGES.map(p => {
     const b = el('button', 'nav-item'); b.type = 'button';
     if (p.id === page) b.setAttribute('aria-current', 'page');
     b.append(svg(p.icon), el('span', '', p.label()));
-    b.addEventListener('click', () => { page = p.id; localStorage.setItem('pombo.page', page); renderNav(); renderPage(true); });
+    b.addEventListener('click', () => go(p.id));
     return b;
   }));
-  const foot = el('div', 'nav-foot');
-  const site = el('button', 'nav-item small'); site.type = 'button'; site.append(svg('ext'), el('span', '', 'POMBO.GG'));
-  site.addEventListener('click', () => openExternal(POMBO.SITE + '/'));
-  foot.append(site);
-  nav.append(foot);
 }
 function renderPage(focus) {
+  if (!PAGES.some(p => p.id === page)) page = 'home';
   const main = document.getElementById('page');
   const keep = main.scrollTop;
-  const p = PAGES.find(x => x.id === page) ?? PAGES[0];
-  const head = el('header', 'page-head'); head.append(el('h1', '', p.label()));
-  const body = { home: pageHome, timers: pageTimers, items: pageItems, matches: pageMatches, settings: pageSettings }[p.id]();
-  if (p.id === 'home') main.replaceChildren(...body); else main.replaceChildren(head, ...body);
+  const p = PAGES.find(x => x.id === page);
+  const head = el('h1', 'page-title', p.label());
+  main.replaceChildren(head, ...{ home: pageHome, timers: pageTimers, alerts: pageAlerts, settings: pageSettings }[p.id]());
   if (focus) { main.scrollTop = 0; main.focus({ preventScroll: true }); } else main.scrollTop = keep;
 }
 
@@ -282,17 +210,17 @@ setupWindowChrome({ onClose: () => (P.state.gameRunning ? overwolf.windows.close
 if (window.overwolf) {
   overwolf.settings.hotkeys.get(r => {
     const hk = r?.games?.[POMBO.GAME_ID]?.find(h => h.name === 'pombo_toggle') ?? r?.globals?.find(h => h.name === 'pombo_toggle');
-    if (hk?.binding) { hotkeyText = hk.binding; if (page === 'settings') renderPage(); }
+    if (hk?.binding) { hotkeyText = hk.binding; renderPage(); }
   });
-  overwolf.extensions.current.getManifest(m => { appVersion = m?.meta?.version ?? ''; });
+  overwolf.extensions.current.getManifest(m => { appVersion = m?.meta?.version ?? ''; if (page === 'settings') renderPage(); });
 }
-// não redesenha enquanto a pessoa digita, nem a cada segundo do relógio
 let pending = 0;
 subscribe(type => {
-  if (type === 'clock' || type === 'timer') return;
-  if (document.activeElement?.matches?.('input[type="text"], select')) return;
-  clearTimeout(pending); pending = setTimeout(() => renderPage(), 120);
+  if (type === 'clock' || type === 'timer' || type === 'sync') return;
+  if (document.activeElement?.matches?.('select')) return;
+  clearTimeout(pending); pending = setTimeout(() => { renderPage(); renderMe(); }, 150);
 });
-heroCatalog().then(h => { heroes = h; renderPage(); }).catch(() => {});
+heroCatalog().then(h => { heroes = h; }).catch(() => {});
 renderNav();
 renderPage();
+renderMe();

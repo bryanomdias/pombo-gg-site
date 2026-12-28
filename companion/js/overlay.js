@@ -113,7 +113,6 @@ setPlaceLabel();
 onSettings(render);
 let raf = 0;
 subscribe((type, payload) => {
-  if (type === 'match-saved') toast(payload);
   if (type === 'edit') setPlaceLabel();
   if (type === 'clock') { document.getElementById('clock').textContent = P.state.clock ?? ''; return; }
   cancelAnimationFrame(raf); raf = requestAnimationFrame(render);
