@@ -204,7 +204,8 @@ function render() {
   info.append(stats);
   you.append(info);
   const youSec = section(t('you')); youSec.append(you); frag.append(youSec);
-  if (Number(me.hero_id)) { loadGuides(Number(me.hero_id)); frag.append(guideSection(me)); }
+  const S = getSettings();
+  if (S.buildAssistant && Number(me.hero_id)) { loadGuides(Number(me.hero_id)); frag.append(guideSection(me)); }
 
   // time inimigo (o que o placar do jogo já mostra)
   const enemies = P.players().filter(p => p.team_name && p.team_name !== me.team_name && Number(p.hero_id));
@@ -219,6 +220,7 @@ function render() {
   }
 
   // itens contra esse time
+  if (!S.counterItems) { bodyEl.replaceChildren(frag); return; }
   const sec = section(t('counterItems'));
   const enemyIds = [...new Set(enemies.map(p => Number(p.hero_id)))].sort((a, b) => a - b);
   if (Number(me.hero_id) && enemyIds.length) loadCounters(Number(me.hero_id), enemyIds);
@@ -270,9 +272,19 @@ function toast(record) {
 
 applyCopy();
 setupWindowChrome({ onClose: () => P.hideOverlay() });
+// posicionar timers e alertas: com este painel aberto o mouse está livre no jogo
+const placeBtn = document.getElementById('btn-place');
+const setPlaceLabel = () => { placeBtn.textContent = P.editMode ? L3('Concluir posição', 'Done positioning', 'Terminar posición') : L3('Posicionar timers e alertas', 'Position timers and alerts', 'Posicionar timers y alertas'); placeBtn.dataset.on = String(!!P.editMode); };
+placeBtn.addEventListener('click', () => { P.setEditMode(!P.editMode); setPlaceLabel(); });
+const settingsBtn = document.getElementById('btn-settings');
+settingsBtn.textContent = L3('Configurações', 'Settings', 'Configuración');
+settingsBtn.addEventListener('click', () => P.openDesktop());
+setPlaceLabel();
+onSettings(() => { counterKey = ''; render(); });
 let raf = 0;
 subscribe((type, payload) => {
   if (type === 'match-start') { counterKey = ''; counterRows = null; counterState = 'idle'; }
+  if (type === 'edit') setPlaceLabel();
   if (type === 'match-saved') toast(payload);
   if (type === 'clock') { document.getElementById('clock').textContent = P.state.clock ?? ''; return; }
   if (document.activeElement?.matches?.('.guide-id input')) return;   // não apaga o que a pessoa está digitando

@@ -4,7 +4,7 @@
   "meta": {
     "name": "POMBO.GG Companion",
     "author": "POMBO.GG",
-    "version": "0.3.2",
+    "version": "0.4.0",
     "minimum-overwolf-version": "0.270.0",
     "description": "Companion do POMBO.GG para Deadlock: builds contra o time inimigo e histórico das suas partidas.",
     "dock_button_title": "POMBO.GG",
@@ -97,7 +97,7 @@
         "file": "windows/timers.html",
         "in_game_only": true,
         "transparent": true,
-        "clickthrough": true,
+        "clickthrough": false,
         "resizable": false,
         "show_in_taskbar": false,
         "grab_keyboard_focus": false,
@@ -105,17 +105,51 @@
         "focus_game_takeover": "ReleaseOnHidden",
         "override_on_update": true,
         "size": {
-          "width": 600,
-          "height": 150
+          "width": 236,
+          "height": 176
         },
         "min_size": {
-          "width": 600,
-          "height": 150
+          "width": 200,
+          "height": 56
         },
         "start_position": {
           "top": 135,
           "left": 660
-        }
+        },
+        "max_size": {
+          "width": 700,
+          "height": 260
+        },
+        "keep_window_location": false
+      },
+      "alerts": {
+        "file": "windows/alerts.html",
+        "in_game_only": true,
+        "transparent": true,
+        "clickthrough": false,
+        "resizable": false,
+        "show_in_taskbar": false,
+        "grab_keyboard_focus": false,
+        "grab_focus_on_desktop": false,
+        "focus_game_takeover": "ReleaseOnHidden",
+        "override_on_update": true,
+        "size": {
+          "width": 320,
+          "height": 230
+        },
+        "min_size": {
+          "width": 320,
+          "height": 230
+        },
+        "start_position": {
+          "top": 260,
+          "left": 20
+        },
+        "max_size": {
+          "width": 320,
+          "height": 230
+        },
+        "keep_window_location": false
       }
     },
     "developer": {

@@ -3,15 +3,46 @@
 
 /* ---------- configurações (compartilhadas entre as janelas pelo localStorage) ---------- */
 const SETTINGS_KEY = 'pombo.settings';
-const SETTINGS_DEFAULT = { voice: true, volume: 0.9, voiceTimers: true, timers: true, timersOffset: 0, sync: true, steamPath: '' };
+const SETTINGS_DEFAULT = {
+  voice: true, volume: 0.9, voiceTimers: true, cues: {},          // avisos de voz
+  timers: true, timersPos: 'minimap', timersCustom: null,          // faixa de timers no jogo
+  alerts: true, alertsPos: 'left', alertsCustom: null, alertItems: {}, // compras dos inimigos
+  buildAssistant: true, counterItems: true, autoPanel: false,      // painel Alt+P
+  sync: true, steamPath: '',                                       // envio das partidas
+};
 function getSettings() {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
 }
 function setSettings(patch) {
   const next = { ...getSettings(), ...patch };
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+  window.dispatchEvent(new CustomEvent('pombo-settings'));   // a mesma janela também fica sabendo
   return next;
 }
+// as outras janelas recebem o evento "storage" do navegador; a mesma janela recebe o nosso
+function onSettings(fn) {
+  window.addEventListener('storage', e => { if (e.key === SETTINGS_KEY) fn(getSettings()); });
+  window.addEventListener('pombo-settings', () => fn(getSettings()));
+}
+
+/* ---------- posição das janelas no jogo ----------
+ * Valores em fração da tela do jogo, para funcionar em qualquer resolução.
+ * O minimapa do Deadlock fica no canto inferior direito e ocupa cerca de um terço da altura;
+ * o placar fica no topo, no centro; o lado esquerdo, no meio da tela, fica livre. */
+const OVERLAY_SIZES = {
+  timers: { v: { w: 236, h: 176 }, h: { w: 600, h: 60 } },
+  alerts: { w: 320, h: 230 },
+};
+const TIMER_POSITIONS = {
+  minimap: { label: () => L3('Acima do minimapa', 'Above the minimap', 'Encima del minimapa'), layout: 'v', place: (W, H, sz) => ({ left: W - sz.w - W * 0.012, top: H * 0.6 - sz.h }) },
+  left:    { label: () => L3('Lado esquerdo', 'Left side', 'Lado izquierdo'), layout: 'v', place: (W, H, sz) => ({ left: W * 0.012, top: H * 0.58 - sz.h }) },
+  top:     { label: () => L3('Abaixo do placar', 'Below the scoreboard', 'Debajo del marcador'), layout: 'h', place: (W, H, sz) => ({ left: (W - sz.w) / 2, top: H * 0.125 }) },
+};
+const ALERT_POSITIONS = {
+  left:   { label: () => L3('Lado esquerdo', 'Left side', 'Lado izquierdo'), place: (W, H, sz) => ({ left: W * 0.012, top: H * 0.25 }) },
+  top:    { label: () => L3('Abaixo do placar', 'Below the scoreboard', 'Debajo del marcador'), place: (W, H, sz) => ({ left: (W - sz.w) / 2, top: H * 0.17 }) },
+  right:  { label: () => L3('Lado direito', 'Right side', 'Lado derecho'), place: (W, H, sz) => ({ left: W - sz.w - W * 0.012, top: H * 0.25 }) },
+};
 const L3 = (pt, en, es) => [pt, en, es][POMBO_LANGS.indexOf(POMBO_LANG)] ?? pt;
 
 /* ---------- timers do mapa (tempo do relógio da partida, em segundos) ----------
@@ -62,25 +93,27 @@ function parseClock(text) {
 /* ---------- itens dos inimigos que mudam a luta ----------
  * Comparação pelo nome em inglês (o GEP manda o nome do jogo) e pelo class_name. */
 const ALERT_ITEMS = [
-  { match: ['unstoppable'],          tip: () => L3('imune a controle por alguns segundos', 'immune to crowd control for a few seconds', 'inmune al control por unos segundos') },
-  { match: ['metal skin'],           tip: () => L3('fica imune a balas por pouco tempo', 'becomes immune to bullets briefly', 'se vuelve inmune a las balas un momento') },
-  { match: ['ethereal shift'],       tip: () => L3('fica intocável por um tempo', 'becomes untargetable for a while', 'se vuelve intocable un tiempo') },
-  { match: ['divine barrier'],       tip: () => L3('dá escudo e velocidade a um aliado', 'gives an ally a shield and speed', 'da escudo y velocidad a un aliado') },
-  { match: ['healbane', 'toxic bullets', 'decay'], tip: () => L3('corta a sua cura', 'cuts your healing', 'reduce tu curación') },
-  { match: ['curse'],                tip: () => L3('pode te silenciar e travar seus itens', 'can silence you and lock your items', 'puede silenciarte y bloquear tus objetos') },
-  { match: ['knockdown'],            tip: () => L3('stun com atraso na cabeça do alvo', 'delayed stun on the target', 'aturdimiento con retraso sobre el objetivo') },
-  { match: ['silence wave', 'silencer'], tip: () => L3('silencia suas habilidades', 'silences your abilities', 'silencia tus habilidades') },
-  { match: ['phantom strike'],       tip: () => L3('salta em você e desarma', 'leaps onto you and disarms', 'salta sobre ti y desarma') },
-  { match: ['refresher'],            tip: () => L3('pode usar o ultimate duas vezes', 'can use the ultimate twice', 'puede usar la definitiva dos veces') },
-  { match: ['escalating exposure', 'mystic vulnerability'], tip: () => L3('você recebe mais dano espiritual', 'you take more spirit damage', 'recibes más daño espiritual') },
-  { match: ['inhibitor'],            tip: () => L3('reduz o seu dano', 'reduces your damage', 'reduce tu daño') },
-  { match: ['leech'],                tip: () => L3('rouba muita vida', 'heavy lifesteal', 'mucho robo de vida') },
-  { match: ['debuff remover', 'debuff reducer'], tip: () => L3('limpa os efeitos que você aplica', 'cleanses the effects you apply', 'limpia los efectos que aplicas') },
-  { match: ['rescue beam'],          tip: () => L3('puxa e cura aliados', 'pulls and heals allies', 'atrae y cura aliados') },
+  { id: 'unstoppable', name: 'Unstoppable', match: ['unstoppable'],          tip: () => L3('imune a controle por alguns segundos', 'immune to crowd control for a few seconds', 'inmune al control por unos segundos') },
+  { id: 'metal_skin', name: 'Metal Skin', match: ['metal skin'],           tip: () => L3('fica imune a balas por pouco tempo', 'becomes immune to bullets briefly', 'se vuelve inmune a las balas un momento') },
+  { id: 'ethereal_shift', name: 'Ethereal Shift', match: ['ethereal shift'],       tip: () => L3('fica intocável por um tempo', 'becomes untargetable for a while', 'se vuelve intocable un tiempo') },
+  { id: 'divine_barrier', name: 'Divine Barrier', match: ['divine barrier'],       tip: () => L3('dá escudo e velocidade a um aliado', 'gives an ally a shield and speed', 'da escudo y velocidad a un aliado') },
+  { id: 'healbane', name: 'Healbane / Toxic Bullets', match: ['healbane', 'toxic bullets', 'decay'], tip: () => L3('corta a sua cura', 'cuts your healing', 'reduce tu curación') },
+  { id: 'curse', name: 'Curse', match: ['curse'],                tip: () => L3('pode te silenciar e travar seus itens', 'can silence you and lock your items', 'puede silenciarte y bloquear tus objetos') },
+  { id: 'knockdown', name: 'Knockdown', match: ['knockdown'],            tip: () => L3('stun com atraso na cabeça do alvo', 'delayed stun on the target', 'aturdimiento con retraso sobre el objetivo') },
+  { id: 'silence_wave', name: 'Silence Wave', match: ['silence wave', 'silencer'], tip: () => L3('silencia suas habilidades', 'silences your abilities', 'silencia tus habilidades') },
+  { id: 'phantom_strike', name: 'Phantom Strike', match: ['phantom strike'],       tip: () => L3('salta em você e desarma', 'leaps onto you and disarms', 'salta sobre ti y desarma') },
+  { id: 'refresher', name: 'Refresher', match: ['refresher'],            tip: () => L3('pode usar o ultimate duas vezes', 'can use the ultimate twice', 'puede usar la definitiva dos veces') },
+  { id: 'escalating_exposure', name: 'Escalating Exposure', match: ['escalating exposure', 'mystic vulnerability'], tip: () => L3('você recebe mais dano espiritual', 'you take more spirit damage', 'recibes más daño espiritual') },
+  { id: 'inhibitor', name: 'Inhibitor', match: ['inhibitor'],            tip: () => L3('reduz o seu dano', 'reduces your damage', 'reduce tu daño') },
+  { id: 'leech', name: 'Leech', match: ['leech'],                tip: () => L3('rouba muita vida', 'heavy lifesteal', 'mucho robo de vida') },
+  { id: 'debuff_remover', name: 'Debuff Remover', match: ['debuff remover', 'debuff reducer'], tip: () => L3('limpa os efeitos que você aplica', 'cleanses the effects you apply', 'limpia los efectos que aplicas') },
+  { id: 'rescue_beam', name: 'Rescue Beam', match: ['rescue beam'],          tip: () => L3('puxa e cura aliados', 'pulls and heals allies', 'atrae y cura aliados') },
 ];
-function alertFor(item) {
+function alertFor(item, { ignoreSettings = false } = {}) {
+  const off = ignoreSettings ? {} : (getSettings().alertItems ?? {});
   const hay = [item?.name, item?.class_name?.replace(/^upgrade_/, '').replace(/_/g, ' ')].filter(Boolean).join(' | ').toLowerCase();
-  return ALERT_ITEMS.find(a => a.match.some(m => hay.includes(m))) ?? null;
+  const rule = ALERT_ITEMS.find(a => a.match.some(m => hay.includes(m))) ?? null;
+  return rule && off[rule.id] !== false ? rule : null;
 }
 
 /* ---------- voz ---------- */

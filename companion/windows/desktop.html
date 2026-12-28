@@ -16,46 +16,10 @@
     <button class="win-btn" type="button" data-action="minimize" data-icon="min" data-t-title="minimize"></button>
     <button class="win-btn close" type="button" data-action="close" data-icon="close" data-t-title="close"></button>
   </header>
-  <main>
-    <div class="col">
-    <section class="card welcome">
-      <h1 id="headline"></h1>
-      <div class="status" id="status"></div>
-    </section>
-    <section class="card">
-      <h2 id="sync-title"></h2>
-      <div id="sync"></div>
-    </section>
-    <section class="card">
-      <h2 data-t="savedMatches"></h2>
-      <div class="matches" id="matches"></div>
-    </section>
-    </div>
-    <aside class="side">
-      <section class="card">
-        <h2 data-t="account"></h2>
-        <div id="account"></div>
-      </section>
-      <section class="card">
-        <h2 id="assist-title"></h2>
-        <div id="assist"></div>
-      </section>
-      <section class="card hotkey">
-        <h2 data-t="hotkey"></h2>
-        <div><kbd id="hotkey">Alt+P</kbd></div>
-        <p data-t="hotkeyHint"></p>
-      </section>
-      <section class="card">
-        <h2 data-t="language"></h2>
-        <select id="lang" aria-labelledby="">
-          <option value="pt">Português (Brasil)</option>
-          <option value="en">English</option>
-          <option value="es">Español</option>
-        </select>
-        <p class="safety" data-t="safety"></p>
-      </section>
-    </aside>
-  </main>
+  <div class="layout">
+    <nav class="side" id="nav" aria-label="Companion"></nav>
+    <main id="page" tabindex="-1"></main>
+  </div>
 </div>
 <script src="../js/shared.js"></script>
 <script src="../js/features.js"></script>

@@ -54,7 +54,7 @@ function handleInfo(info) {
     if (gi.phase === 'GameInProgress' && !state.inMatch) startMatch();
     if (gi.phase === 'PostGame' && before !== 'PostGame') finishMatch('phase');
   }
-  if ('game_mode' in gi) state.mode = parse(gi.game_mode);
+  if ('game_mode' in gi) { state.mode = parse(gi.game_mode); if (state.inMatch) refreshOverlays(); }
   if ('steam_id' in gi && gi.steam_id) { state.steamId = String(gi.steam_id); localStorage.setItem(STORE_STEAM, state.steamId); }
   if ('match_history' in gi) { const h = parse(gi.match_history); if (Array.isArray(h)) state.history = h; }
 
@@ -96,10 +96,11 @@ function startMatch() {
   state.roster = {}; state.items = {}; state.outcome = null; state.clock = null; state.clockS = null;
   state.alerts = []; firedTimers.clear(); itemsPrimed = false;
   setTimeout(() => { itemsPrimed = true; }, 15000);   // ignora a carga inicial de itens ao entrar no meio da partida
-  if (getSettings().timers) showTimers();
   state.startedAt = Date.now();
   state.finished = false;
   emit('match-start');
+  refreshOverlays();
+  if (getSettings().autoPanel) windowCall('overlay', 'show');
 }
 // salva a partida uma vez só, mesmo que o fim chegue por mais de um caminho
 function finishMatch(source) {
@@ -128,7 +129,7 @@ function finishMatch(source) {
       emit('match-saved', record);
     }
     state.inMatch = false;
-    windowCall('timers', 'hide');
+    refreshOverlays();
     emit('state');
     setTimeout(() => runSync(accountIdFromSteam64(state.steamId), 'match'), 90e3);
   }, 2500);
@@ -208,33 +209,89 @@ overwolf.games.events.onError.addListener(e => console.warn('GEP error', e));
 /* ---------- janelas ---------- */
 function windowCall(name, action) {
   return new Promise(resolve => overwolf.windows.obtainDeclaredWindow(name, r => {
-    if (!r.success) return resolve(null);
-    if (action === 'show') overwolf.windows.restore(r.window.id, () => resolve(r.window));
-    else if (action === 'hide') overwolf.windows.hide(r.window.id, () => resolve(r.window));
-    else if (action === 'close') overwolf.windows.close(r.window.id, () => resolve(r.window));
-    else resolve(r.window);
+    if (!r?.success) return resolve(null);
+    const done = () => resolve(r.window);
+    if (action === 'show') overwolf.windows.restore(r.window.id, done);
+    else if (action === 'hide') overwolf.windows.hide(r.window.id, done);
+    else if (action === 'close') overwolf.windows.close(r.window.id, done);
+    else done();
   }));
 }
+function windowVisible(name) {
+  return new Promise(resolve => overwolf.windows.getWindowState(name, s => resolve(s?.window_state_ex === 'normal' || s?.window_state === 'normal')));
+}
 async function toggleOverlay() {
-  const w = await windowCall('overlay');
-  if (!w) return;
-  overwolf.windows.getWindowState(w.id, s => {
-    if (s.window_state_ex === 'normal' || s.window_state === 'normal') windowCall('overlay', 'hide');
-    else windowCall('overlay', 'show');
-  });
+  if (await windowVisible('overlay')) windowCall('overlay', 'hide');
+  else windowCall('overlay', 'show');
 }
-// a faixa de timers fica centralizada logo abaixo do placar do topo do Deadlock
-const TIMERS_W = 600;
+
+/* timers e alertas: janelas transparentes que não recebem cliques, presas a uma posição da tela do jogo.
+ * No modo "posicionar" elas passam a receber o mouse e podem ser arrastadas. */
 let gameSize = null;
-function placeTimers(win) {
-  if (!win || !gameSize?.w) return;
-  const left = Math.round((gameSize.w - TIMERS_W) / 2);
-  const top = Math.round(gameSize.h * 0.125) + (Number(getSettings().timersOffset) || 0);
-  overwolf.windows.changePosition(win.id, Math.max(0, left), Math.max(0, top));
+let editMode = false;
+const PASS = () => overwolf.windows.enums?.WindowStyle?.InputPassThrough ?? 'InputPassThrough';
+function overlaySize(name) {
+  const s = getSettings();
+  if (name === 'timers') return OVERLAY_SIZES.timers[timersLayout(s)];
+  return OVERLAY_SIZES.alerts;
 }
-async function showTimers() { placeTimers(await windowCall('timers', 'show')); }
+function overlaySpot(name, sz) {
+  const s = getSettings();
+  const W = gameSize?.w, H = gameSize?.h;
+  if (!W || !H) return null;
+  const custom = name === 'timers' ? s.timersCustom : s.alertsCustom;
+  if (custom && (name === 'timers' ? s.timersPos : s.alertsPos) === 'custom') return { left: custom.x * W, top: custom.y * H };
+  const table = name === 'timers' ? TIMER_POSITIONS : ALERT_POSITIONS;
+  const preset = table[name === 'timers' ? s.timersPos : s.alertsPos] ?? Object.values(table)[0];
+  return preset.place(W, H, sz);
+}
+async function placeOverlay(name) {
+  const win = await windowCall(name, 'show');
+  if (!win) return;
+  const sz = overlaySize(name);
+  overwolf.windows.changeSize({ window_id: win.id, width: sz.w, height: sz.h, auto_dpi_resize: false }, () => {});
+  const spot = overlaySpot(name, sz);
+  if (spot) overwolf.windows.changePosition(win.id, Math.max(0, Math.round(spot.left)), Math.max(0, Math.round(spot.top)));
+  setPassThrough(win.id, !editMode);
+}
+function setPassThrough(id, on) {
+  try {
+    if (on) overwolf.windows.setWindowStyle(id, PASS(), () => {});
+    else overwolf.windows.removeWindowStyle(id, PASS(), () => {});
+  } catch (e) { console.warn('window style', e); }
+}
+function timersLayout(s = getSettings()) {
+  return s.timersPos === 'custom' ? (s.timersCustom?.layout ?? 'v') : (TIMER_POSITIONS[s.timersPos]?.layout ?? 'v');
+}
+const isStreetBrawl = () => /street/i.test(state.mode?.game_mode ?? '');
+// mostra ou esconde timers e alertas conforme a partida e as configurações
+function refreshOverlays() {
+  const s = getSettings();
+  const live = state.gameRunning && (state.inMatch || editMode);
+  if (live && s.timers && !isStreetBrawl()) placeOverlay('timers'); else windowCall('timers', 'hide');
+  if (live && s.alerts) placeOverlay('alerts'); else windowCall('alerts', 'hide');
+}
+function setEditMode(on) {
+  editMode = !!on;
+  emit('edit', editMode);
+  refreshOverlays();
+}
+// a janela arrastada informa onde parou; guardamos em fração da tela
+function saveOverlaySpot(name, left, top) {
+  if (!gameSize?.w) return;
+  const pos = { x: Math.max(0, left) / gameSize.w, y: Math.max(0, top) / gameSize.h };
+  if (name === 'timers') {
+    const s = getSettings();
+    const layout = s.timersPos === 'custom' ? (s.timersCustom?.layout ?? 'v') : (TIMER_POSITIONS[s.timersPos]?.layout ?? 'v');
+    setSettings({ timersPos: 'custom', timersCustom: { ...pos, layout } });
+  } else setSettings({ alertsPos: 'custom', alertsCustom: pos });
+  emit('state');
+}
 function openDesktop() { return windowCall('desktop', 'show'); }
-function quitApp() { windowCall('timers', 'close'); windowCall('overlay', 'close'); windowCall('desktop', 'close'); overwolf.windows.getCurrentWindow(r => overwolf.windows.close(r.window.id)); }
+function quitApp() {
+  for (const w of ['timers', 'alerts', 'overlay', 'desktop']) windowCall(w, 'close');
+  overwolf.windows.getCurrentWindow(r => overwolf.windows.close(r.window.id));
+}
 
 /* ---------- detecção do jogo ---------- */
 const isDeadlock = info => info && Math.floor(Number(info.id) / 10) === POMBO.GAME_ID;
@@ -247,14 +304,18 @@ function onGame(info) {
   const running = !!(isDeadlock(info) && info.isRunning);
   if (running === state.gameRunning) return;
   state.gameRunning = running;
-  if (running) { setFeatures(); windowCall('overlay', 'show'); }
-  else { state.gep = 'idle'; state.inMatch = false; windowCall('overlay', 'close'); windowCall('timers', 'close'); setTimeout(() => runSync(accountIdFromSteam64(state.steamId), 'closed'), 30e3); }
+  if (running) { gepTries = 0; setFeatures(); }
+  else {
+    state.gep = 'idle'; state.inMatch = false; editMode = false;
+    for (const w of ['overlay', 'timers', 'alerts']) windowCall(w, 'close');
+    setTimeout(() => runSync(accountIdFromSteam64(state.steamId), 'closed'), 30e3);
+  }
   emit('state');
 }
 overwolf.games.onGameInfoUpdated.addListener(e => {
   if (e?.resolutionChanged && isDeadlock(e.gameInfo)) {
     gameSize = { w: e.gameInfo.logicalWidth || e.gameInfo.width, h: e.gameInfo.logicalHeight || e.gameInfo.height };
-    if (state.inMatch && getSettings().timers) showTimers();
+    refreshOverlays();
   }
   if (e?.gameInfo && (e.runningChanged || e.gameChanged)) onGame(e.gameInfo);
 });
@@ -277,14 +338,16 @@ window.pombo = {
   hideOverlay: () => windowCall('overlay', 'hide'),
   clearMatches() { state.saved = []; storeMatches(); emit('state'); },
   sync, runSync: () => runSync(accountIdFromSteam64(state.steamId), 'manual'),
-  setTimersVisible(on) { setSettings({ timers: on }); if (state.inMatch) (on ? showTimers() : windowCall('timers', 'hide')); },
-  setTimersOffset(px) { setSettings({ timersOffset: px }); if (state.inMatch && getSettings().timers) showTimers(); },
+  refreshOverlays, setEditMode, saveOverlaySpot, timersLayout,
+  get editMode() { return editMode; },
   testVoice() {
     const buffs = MAP_TIMERS.find(x => x.id === 'buffs');
     return playCue(buffs, '30', { force: true }) || speak(L3('Buffs das pontes em 30 segundos', 'Bridge buffs in 30 seconds', 'Buffs de los puentes en 30 segundos'), { force: true });
   },
 };
 sync.onChange = () => emit('sync');
+// qualquer mudança de configuração (feita em outra janela) reposiciona os overlays
+onSettings(() => { if (state.gameRunning) refreshOverlays(); emit('settings'); });
 // envio das partidas: ao abrir o app e a cada 30 minutos
 setTimeout(() => runSync(accountIdFromSteam64(state.steamId), 'start'), 20e3);
 setInterval(() => runSync(accountIdFromSteam64(state.steamId), 'interval'), 30 * 60e3);

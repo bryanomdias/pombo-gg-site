@@ -59,3 +59,7 @@ h2 { margin:0 0 10px; color:#fff; font:800 15px/1 var(--font); letter-spacing:-.
 .toast strong { display:block; color:#fff; font:800 13px var(--font); }
 .toast span { color:var(--muted); font-size:12.5px; }
 @media (prefers-reduced-motion: reduce) { .toast { transition:none; } }
+.panel-foot { display:flex; gap:8px; padding:10px 14px; border-top:1px solid var(--rule); background:#090b0b; }
+.panel-foot .mini { height:30px; padding:0 14px; font-size:12px; }
+.panel-foot #btn-place { flex:1; background:var(--mint); border-color:var(--mint); color:var(--ink); font-weight:800; }
+.panel-foot #btn-place[data-on="true"] { background:none; color:var(--mint); }
