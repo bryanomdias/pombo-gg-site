@@ -2,7 +2,13 @@
 
 App do POMBO.GG para Deadlock, feito para o Overwolf (Native, HTML/JS, sem etapa de build).
 
-## O que faz nesta versão (0.4.0)
+## O que faz nesta versão (0.5.0)
+**Build Assistant** (painel Alt+P, `js/counter.js`): acha quem do outro time está mais forte (Souls acima da média + saldo
+de abates), lê os itens dele (arma, espírito, tanque, cura, controle) e recomenda 4 itens contra ele, somando regras
+(ex.: muita cura → corte de cura) e dados da Deadlock API (quanto cada item aumenta a vitória do seu herói contra aquele herói).
+A interface foi enxugada: só títulos curtos e controles.
+
+### Antes (0.4.0)
 **Janela do desktop** (menu lateral):
 - **Início**: status do jogo, dos eventos e do envio; os quatro recursos da partida liga/desliga; sua conta; última partida.
 - **Timers e voz**: mostrar timers e a posição (acima do minimapa, lado esquerdo, abaixo do placar ou arrastado);
